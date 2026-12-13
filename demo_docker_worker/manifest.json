@@ -2,9 +2,9 @@
   "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/manifest.schema.json",
   "id": "demo_docker_worker",
   "name": "Docker Worker",
-  "tagline": "Verify a checksum in an Alpine container",
+  "tagline": "Verify a checksum in a supervised Docker container",
   "version": "1.0.0",
-  "description": "Compute and verify a checksum in a minimal Alpine container.",
+  "description": "Compute and verify a checksum in a slim Python container.",
   "workflow": "workflow.json",
   "execution": "execution.json",
   "contracts": "contracts.json",
@@ -20,5 +20,6 @@
       "file": "extensions/testing.json",
       "required": false
     }
-  }
+  },
+  "dependencies": "dependencies.json"
 }

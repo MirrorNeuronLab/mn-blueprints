@@ -1,63 +1,33 @@
-# Air-Gapped Blueprint Demo
+# Air-gapped blueprint
 
-This blueprint carries its own Python skill, two agent packages, worker code,
-sample input, and a Gemma 4 E2B GGUF model. It is designed to demonstrate a
-complete MirrorNeuron workflow with no network access after export.
-
-## Contents
-
-- `payloads/skills/demo_airgap_skill`: source-form skill package
-- `payloads/agents/demo_airgap_analyzer_agent`: source-form analyzer agent
-- `payloads/agents/demo_airgap_reporter_agent`: source-form reporter agent
-- `payloads/models/gemma4-e2b`: model, multimodal projector, and model license
-- `payloads/worker`: standard-library-only workflow worker and run-store writer
-- `payloads/data/note.txt`: sample note
+The workflow formats the local note with its bundled Python skill, sends the
+prompt and schema through the Rust model agent, then publishes the analysis
+through the Rust artifact agent. Both agent components ship in
+`payloads/wasm/packages` with SHA-256 pins in `dependencies.json`. The
+disconnected machine can prepare them from this package.
 
 ## Run
 
-```bash
+Place `gemma-4-E2B-it-UD-Q4_K_XL.gguf` and `model.mmproj` alongside the
+license in `payloads/models/gemma4-e2b/` before exporting a real-model bundle.
+The default admission requirements include 12 GiB of disk and 8 GiB of RAM.
+Use a runtime with the local model backend configured.
+
+```sh
 mn blueprint validate .
-mn blueprint run --folder .
+mn blueprint run . --offline --set 'inputs.payload.note=The field gateway slowed down after a cache rollout.'
 ```
 
-To prove a paused job can move to a disconnected machine:
+The result contains the analysis, model identifier and network policy.
+`mn run result <run-id>` retrieves the published report.
 
-```bash
+## Move a paused job
+
+```sh
 mn job pause <job-id>
 mn job backup <job-id> --air-gapped --output ./backups
 mn job restore demo_air_gapped --input ./backups/<backup>.mn-airgap-backup.zip
-
-# Or run the extracted capsule directly:
-unzip ./backups/*mn-airgap-backup.zip -d ./restored
-MN_OFFLINE=1 mn blueprint run --folder ./restored/bundle
 ```
 
-The target machine must have the same operating-system/architecture family,
-MirrorNeuron, Python, Docker Desktop, and Docker Model Runner installed. It
-does not need internet access.
-
-## Input
-
-Set `MN_BLUEPRINT_INPUT_JSON` to replace the bundled note:
-
-```bash
-export MN_BLUEPRINT_INPUT_JSON='{"note":"A local operator saw elevated latency after a cache rollout."}'
-```
-
-## Expected result
-
-The analyzer agent invokes the bundled Docker Model Runner model. The reporter
-agent converts that response into `result.json` and `final_artifact.json` under
-the normal MirrorNeuron run directory.
-
-## Blueprint package format
-
-This blueprint uses the canonical blueprint/v1 format in both folders and ZIPs.
-`manifest.json` contains identity, semantic release version, and document references.
-`workflow.json` owns logical topology and policies; `execution.json` owns workers,
-resources, and services; `contracts.json` owns input/output and artifact contracts.
-Platform descriptors live in `extensions/`, package requirements in
-`dependencies.json` when present, and operator defaults in `config/default.json`.
-The SDK reads these documents together and compiles the Core execution artifact.
-A ZIP contains the same files as the folder. Local overrides and invocation
-configuration are resolved by the SDK before launch.
+The restore target needs a compatible platform, runtime, Python and local model
+backend. Include the weights and projector when backing up a real-model run.

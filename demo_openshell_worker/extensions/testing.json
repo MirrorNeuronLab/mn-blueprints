@@ -1,7 +1,7 @@
 {
   "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/testing.schema.json",
   "quick_test": {
-    "command": "mn blueprint run --folder . --offline --fake-llm --detached",
+    "command": "mn blueprint run . --offline --fake-llm --detached",
     "enabled": true,
     "expected_seconds_warm": 30
   }

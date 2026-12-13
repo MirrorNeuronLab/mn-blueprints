@@ -12,7 +12,15 @@ from urllib.parse import urlparse
 
 
 logger = logging.getLogger("mn.skill.mcp_client")
-SECRET_KEY_PARTS = ("authorization", "token", "api_key", "apikey", "password", "secret", "cookie")
+SECRET_KEY_PARTS = (
+    "authorization",
+    "token",
+    "api_key",
+    "apikey",
+    "password",
+    "secret",
+    "cookie",
+)
 VALID_TRANSPORTS = {"stdio", "streamable_http"}
 ENV_PLACEHOLDER_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
@@ -71,15 +79,26 @@ def validate_mcp_server_config(config: Mapping[str, Any]) -> list[str]:
 
     if transport == "stdio":
         command = config.get("command")
-        if not isinstance(command, list) or not command or not all(isinstance(item, str) and item for item in command):
+        if (
+            not isinstance(command, list)
+            or not command
+            or not all(isinstance(item, str) and item for item in command)
+        ):
             issues.append("stdio command must be a non-empty list of strings")
         elif _looks_shell_like(command):
-            issues.append("stdio command must not use shell operators or shell wrappers")
+            issues.append(
+                "stdio command must not use shell operators or shell wrappers"
+            )
         args = config.get("args", [])
-        if not isinstance(args, list) or not all(isinstance(item, str) for item in args):
+        if not isinstance(args, list) or not all(
+            isinstance(item, str) for item in args
+        ):
             issues.append("stdio args must be a list of strings")
         env = config.get("env", {})
-        if not isinstance(env, dict) or not all(isinstance(key, str) and isinstance(value, str) for key, value in env.items()):
+        if not isinstance(env, dict) or not all(
+            isinstance(key, str) and isinstance(value, str)
+            for key, value in env.items()
+        ):
             issues.append("stdio env must be a mapping of string keys to string values")
 
     if transport == "streamable_http":
@@ -88,8 +107,13 @@ def validate_mcp_server_config(config: Mapping[str, Any]) -> list[str]:
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             issues.append("streamable_http url must be an absolute http(s) URL")
         headers = config.get("headers", {})
-        if not isinstance(headers, dict) or not all(isinstance(key, str) and isinstance(value, str) for key, value in headers.items()):
-            issues.append("streamable_http headers must be a mapping of string keys to string values")
+        if not isinstance(headers, dict) or not all(
+            isinstance(key, str) and isinstance(value, str)
+            for key, value in headers.items()
+        ):
+            issues.append(
+                "streamable_http headers must be a mapping of string keys to string values"
+            )
 
     timeout = config.get("timeout_seconds", 30.0)
     try:
@@ -202,9 +226,17 @@ def _run_operation(
     if issues:
         return {**base, "status": "failed", "error": "; ".join(issues)}
     try:
-        return asyncio.run(_run_operation_async(safe_config, operation, session_factory=session_factory))
+        return asyncio.run(
+            _run_operation_async(
+                safe_config, operation, session_factory=session_factory
+            )
+        )
     except Exception as exc:
-        logger.warning("MCP client operation failed for %s: %s", safe_config.get("name") or safe_config.get("transport"), exc)
+        logger.warning(
+            "MCP client operation failed for %s: %s",
+            safe_config.get("name") or safe_config.get("transport"),
+            exc,
+        )
         return {**base, "status": "failed", "error": _redact_error(exc)}
 
 
@@ -216,9 +248,11 @@ async def _run_operation_async(
 ) -> dict[str, Any]:
     timeout = float(config.get("timeout_seconds", 30.0))
     factory = session_factory or _mcp_session
-    async with factory(config) as session:
-        await asyncio.wait_for(session.initialize(), timeout=timeout)
-        payload = await asyncio.wait_for(operation(session), timeout=timeout)
+    async with asyncio.timeout(timeout), factory(config) as session:
+        initialize = getattr(session, "initialize", None)
+        if initialize is not None:
+            await initialize()
+        payload = await operation(session)
     return {
         "status": "ok",
         "server": _server_summary(config),
@@ -244,8 +278,7 @@ async def _mcp_session(config: Mapping[str, Any]) -> AsyncIterator[Any]:
 
 @asynccontextmanager
 async def _stdio_session(config: Mapping[str, Any]) -> AsyncIterator[Any]:
-    from mcp import ClientSession, StdioServerParameters
-    from mcp.client.stdio import stdio_client
+    from mcp import Client, StdioServerParameters
 
     command = list(config["command"])
     params = StdioServerParameters(
@@ -254,20 +287,20 @@ async def _stdio_session(config: Mapping[str, Any]) -> AsyncIterator[Any]:
         env={**os.environ, **dict(config.get("env") or {})},
         cwd=config.get("cwd"),
     )
-    async with stdio_client(params) as (read_stream, write_stream):
-        async with ClientSession(read_stream, write_stream) as session:
-            yield session
+    async with Client(params, mode="auto") as session:
+        yield session
 
 
 @asynccontextmanager
 async def _streamable_http_session(config: Mapping[str, Any]) -> AsyncIterator[Any]:
-    from mcp import ClientSession
-    from mcp.client.streamable_http import streamablehttp_client
+    import httpx2
+    from mcp import Client
+    from mcp.client.streamable_http import streamable_http_client
 
     headers = _resolve_header_env(dict(config.get("headers") or {}))
-    async with streamablehttp_client(str(config["url"]), headers=headers) as streams:
-        read_stream, write_stream = streams[0], streams[1]
-        async with ClientSession(read_stream, write_stream) as session:
+    async with httpx2.AsyncClient(headers=headers) as http_client:
+        transport = streamable_http_client(str(config["url"]), http_client=http_client)
+        async with Client(transport, mode="auto") as session:
             yield session
 
 
@@ -304,7 +337,11 @@ def _normalize(value: Any) -> Any:
     if isinstance(value, (list, tuple, set)):
         return [_normalize(item) for item in value]
     if hasattr(value, "__dict__") and not isinstance(value, type):
-        return {key: _normalize(item) for key, item in vars(value).items() if not key.startswith("_")}
+        return {
+            key: _normalize(item)
+            for key, item in vars(value).items()
+            if not key.startswith("_")
+        }
     return value
 
 

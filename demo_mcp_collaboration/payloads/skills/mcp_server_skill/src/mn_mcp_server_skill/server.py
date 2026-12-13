@@ -13,7 +13,9 @@ READ_SCOPE = "mn:job:read"
 
 
 class _StaticBearerTokenVerifier:
-    def __init__(self, expected_token: str, access_token_factory: Callable[..., Any]) -> None:
+    def __init__(
+        self, expected_token: str, access_token_factory: Callable[..., Any]
+    ) -> None:
         self.expected_token = expected_token
         self.access_token_factory = access_token_factory
 
@@ -40,7 +42,7 @@ def create_job_mcp_server(
     stateless_http: bool = True,
     server_factory: Callable[..., Any] | None = None,
 ) -> Any:
-    """Create a read-only FastMCP projection over one job exchange."""
+    """Create a read-only MCP projection over one job exchange."""
     resolved_host = str(host).strip()
     resolved_port = _port(port)
     resolved_path = _mcp_path(streamable_http_path)
@@ -74,24 +76,25 @@ def create_job_mcp_server(
         }
 
     if server_factory is None:
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server import MCPServer
 
-        server_factory = FastMCP
+        server_factory = MCPServer
 
     server = server_factory(
-        name
-        or f"MirrorNeuron job {store.identity['job_id']} collaboration exchange",
+        name or f"MirrorNeuron job {store.identity['job_id']} collaboration exchange",
         instructions=(
             "Read-only job collaboration exchange. Staged records are provisional; "
             "use publication_state to distinguish them from final records."
         ),
-        host=resolved_host,
-        port=resolved_port,
-        streamable_http_path=resolved_path,
-        json_response=True,
-        stateless_http=bool(stateless_http),
         **auth_kwargs,
     )
+    server._mn_http_options = {
+        "host": resolved_host,
+        "port": resolved_port,
+        "streamable_http_path": resolved_path,
+        "json_response": True,
+        "stateless_http": bool(stateless_http),
+    }
 
     @server.tool(
         name="get_job_snapshot",
@@ -192,7 +195,8 @@ def run_job_mcp_server(
     if transport not in {"streamable-http", "stdio"}:
         raise ValueError("transport must be streamable-http or stdio")
     server = create_job_mcp_server(store, **server_options)
-    server.run(transport=transport)
+    options = server._mn_http_options if transport == "streamable-http" else {}
+    server.run(transport=transport, **options)
 
 
 def _port(value: Any) -> int:

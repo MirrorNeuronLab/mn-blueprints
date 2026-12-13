@@ -3,26 +3,6 @@
   "dynamic": {
     "enabled": false
   },
-  "edges": [
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "parse",
-      "id": "parse_to_score",
-      "required": true,
-      "to": "score"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "score",
-      "id": "score_to_report",
-      "required": true,
-      "to": "report"
-    }
-  ],
   "entrypoint": "parse",
   "execution": {
     "max_parallel_steps": 4,
@@ -33,7 +13,6 @@
   "source": "parse",
   "steps": [
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -43,17 +22,32 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "parse_done"
-      ],
+      "emits": "parse_done",
       "goal": "Run the parse stage.",
       "id": "parse",
       "kind": "task",
       "label": "Parse",
-      "run": "parse"
+      "run": {
+        "with": {
+          "fields": {
+            "input": {
+              "$ref": "run_input",
+              "path": []
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      },
+      "needs": []
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -63,17 +57,34 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "score_done"
-      ],
+      "emits": "score_done",
       "goal": "Run the score stage.",
       "id": "score",
       "kind": "task",
       "label": "Score",
-      "run": "score"
+      "run": {
+        "with": {
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "parse",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -83,15 +94,59 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "report_done"
-      ],
+      "emits": "report_done",
       "goal": "Run the report stage.",
       "id": "report",
       "kind": "task",
       "label": "Report",
-      "run": "report"
+      "run": {
+        "with": {
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "score",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
     }
   ],
-  "workflow_id": "demo_dag_linear_v2"
+  "workflow_id": "demo_dag_linear_v2",
+  "motifs": [
+    {
+      "uses": "mn-motifs.linear_three@1",
+      "sha256": "7efea304e18fed8af2e6735f692b5e7d31dcf431d03542404d858fb0e6231d03",
+      "bindings": {
+        "prepare": {
+          "step": "parse",
+          "agents": [
+            "stage_observer"
+          ]
+        },
+        "process": {
+          "step": "score",
+          "agents": [
+            "stage_observer"
+          ]
+        },
+        "publish": {
+          "step": "report",
+          "agents": [
+            "result_publisher"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -8,7 +8,7 @@ license = "MIT"
 classifiers = [
     "Programming Language :: Python :: 3",
 ]
-dependencies = ["mcp>=1.27,<2"]
+dependencies = ["mcp>=2.2,<3"]
 
 [project.scripts]
 mn-job-mcp-server = "mn_mcp_server_skill.cli:main"

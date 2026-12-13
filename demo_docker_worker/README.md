@@ -2,16 +2,20 @@
 
 Demonstrates one MirrorNeuron feature: **DockerWorker execution**.
 
-Compute and verify a checksum in a minimal Alpine container.
+Compute and verify a checksum in a slim Python container.
 
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
-Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.
+The `run` node uses the shared `mn-motifs.worker_python_docker@1` template.
+MirrorNeuron builds `payloads/docker_worker/Dockerfile` from the public
+`python:3.12-slim-bookworm` image, which includes Core’s required process
+supervisor. Cache that image before running disconnected. Core executes the
+checksum in the container and the Rust agent publishes its result.
 
 ## Expected evidence
 

@@ -4,11 +4,13 @@ Demonstrates one MirrorNeuron feature: **Service registration and health**.
 
 Register and resolve a tiny HTTP health service.
 
+The `supervised_service` motif starts the HTTP server, probes its health endpoint, and shuts it down after the monitored cycle.
+
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

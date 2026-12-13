@@ -3,80 +3,6 @@
   "dynamic": {
     "enabled": false
   },
-  "edges": [
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "start",
-      "id": "start_to_worker_a",
-      "required": true,
-      "to": "worker_a"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "start",
-      "id": "start_to_worker_b",
-      "required": true,
-      "to": "worker_b"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "start",
-      "id": "start_to_worker_c",
-      "required": true,
-      "to": "worker_c"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "start",
-      "id": "start_to_worker_d",
-      "required": true,
-      "to": "worker_d"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "worker_a",
-      "id": "worker_a_to_join",
-      "required": true,
-      "to": "join"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "worker_b",
-      "id": "worker_b_to_join",
-      "required": true,
-      "to": "join"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "worker_c",
-      "id": "worker_c_to_join",
-      "required": true,
-      "to": "join"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "worker_d",
-      "id": "worker_d_to_join",
-      "required": true,
-      "to": "join"
-    }
-  ],
   "entrypoint": "start",
   "execution": {
     "max_parallel_steps": 4,
@@ -87,7 +13,6 @@
   "source": "start",
   "steps": [
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -97,17 +22,26 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "start_done"
-      ],
+      "emits": "start_done",
       "goal": "Run the start stage.",
       "id": "start",
       "kind": "task",
       "label": "Start",
-      "run": "start"
+      "run": {
+        "definition": "mn_sdk.integrations.wit_step",
+        "with": {
+          "agent_id": "stage_observer",
+          "fields": {
+            "input": {
+              "$ref": "run_input",
+              "path": []
+            }
+          }
+        }
+      },
+      "needs": []
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -117,17 +51,31 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "worker_a_done"
-      ],
+      "emits": "worker_a_done",
       "goal": "Run the worker_a stage.",
       "id": "worker_a",
       "kind": "task",
       "label": "Worker A",
-      "run": "worker_a"
+      "run": {
+        "definition": "mn_sdk.integrations.wit_step",
+        "with": {
+          "agent_id": "lease_worker",
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "start",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      },
+      "needs": [
+        "start"
+      ]
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -137,17 +85,31 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "worker_b_done"
-      ],
+      "emits": "worker_b_done",
       "goal": "Run the worker_b stage.",
       "id": "worker_b",
       "kind": "task",
       "label": "Worker B",
-      "run": "worker_b"
+      "run": {
+        "definition": "mn_sdk.integrations.wit_step",
+        "with": {
+          "agent_id": "lease_worker",
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "start",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      },
+      "needs": [
+        "start"
+      ]
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -157,17 +119,31 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "worker_c_done"
-      ],
+      "emits": "worker_c_done",
       "goal": "Run the worker_c stage.",
       "id": "worker_c",
       "kind": "task",
       "label": "Worker C",
-      "run": "worker_c"
+      "run": {
+        "definition": "mn_sdk.integrations.wit_step",
+        "with": {
+          "agent_id": "lease_worker",
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "start",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      },
+      "needs": [
+        "start"
+      ]
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -177,17 +153,31 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "worker_d_done"
-      ],
+      "emits": "worker_d_done",
       "goal": "Run the worker_d stage.",
       "id": "worker_d",
       "kind": "task",
       "label": "Worker D",
-      "run": "worker_d"
+      "run": {
+        "definition": "mn_sdk.integrations.wit_step",
+        "with": {
+          "agent_id": "lease_worker",
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "start",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      },
+      "needs": [
+        "start"
+      ]
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -197,14 +187,53 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "join_done"
-      ],
+      "emits": "join_done",
       "goal": "Run the join stage.",
       "id": "join",
       "kind": "task",
       "label": "Join",
-      "run": "join"
+      "run": {
+        "definition": "mn_sdk.integrations.wit_step",
+        "with": {
+          "agent_id": "result_publisher",
+          "fields": {
+            "worker_a": {
+              "$ref": "upstream",
+              "step_id": "worker_a",
+              "path": [
+                "result"
+              ]
+            },
+            "worker_b": {
+              "$ref": "upstream",
+              "step_id": "worker_b",
+              "path": [
+                "result"
+              ]
+            },
+            "worker_c": {
+              "$ref": "upstream",
+              "step_id": "worker_c",
+              "path": [
+                "result"
+              ]
+            },
+            "worker_d": {
+              "$ref": "upstream",
+              "step_id": "worker_d",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      },
+      "needs": [
+        "worker_a",
+        "worker_b",
+        "worker_c",
+        "worker_d"
+      ]
     }
   ],
   "workflow_id": "demo_executor_pool_v2"

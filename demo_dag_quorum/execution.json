@@ -21,28 +21,34 @@
         "to_node": "sensor_c"
       },
       {
-        "edge_id": "sensor_a_to_approve",
+        "edge_id": "sensor_a_to_quorum_votes",
         "from_node": "sensor_a",
         "message_type": "sensor_a_done",
-        "to_node": "approve"
+        "to_node": "quorum_votes"
       },
       {
-        "edge_id": "sensor_b_to_approve",
+        "edge_id": "sensor_b_to_quorum_votes",
         "from_node": "sensor_b",
         "message_type": "sensor_b_done",
-        "to_node": "approve"
+        "to_node": "quorum_votes"
       },
       {
-        "edge_id": "sensor_c_to_approve",
+        "edge_id": "sensor_c_to_quorum_votes",
         "from_node": "sensor_c",
         "message_type": "sensor_c_done",
-        "to_node": "approve"
+        "to_node": "quorum_votes"
       },
       {
         "edge_id": "approve_to_report_sink",
         "from_node": "approve",
         "message_type": "final_result",
         "to_node": "report_sink"
+      },
+      {
+        "edge_id": "quorum_votes_to_approve",
+        "from_node": "quorum_votes",
+        "to_node": "approve",
+        "message_type": "quorum_votes_ready"
       }
     ],
     "entrypoints": [
@@ -50,127 +56,112 @@
     ],
     "nodes": [
       {
-        "agent_type": "executor",
-        "alias": "start",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
+        "node_id": "start",
+        "role": "root_coordinator",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
           ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_dag_quorum",
-            "MN_WORKFLOW_STEP_ID": "start"
+          "wasm_capabilities": [],
+          "wasm_config": {
+            "blueprint": "demo_dag_quorum",
+            "step": "start",
+            "operation": "observe"
           },
-          "idempotent": true,
-          "max_attempts": 1,
           "output_message_type": "start_done",
+          "stereotype": [
+            "component_worker"
+          ],
+          "timeout_seconds": 10,
+          "idempotent": true,
+          "safe_to_retry": true,
           "pool": "default",
           "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "max_attempts": 1,
+          "retry_backoff_ms": 100
         },
         "display_name": "Start",
-        "node_id": "start",
+        "alias": "start",
         "resources": {
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
           "runtime_driver": "host_local"
-        },
-        "role": "root_coordinator",
-        "type": "generic"
+        }
       },
       {
-        "agent_type": "executor",
-        "alias": "sensor_a",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
+        "node_id": "sensor_a",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
           ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_dag_quorum",
-            "MN_WORKFLOW_STEP_ID": "sensor_a"
+          "wasm_capabilities": [],
+          "wasm_config": {
+            "blueprint": "demo_dag_quorum",
+            "step": "sensor_a",
+            "operation": "observe"
           },
-          "idempotent": true,
-          "max_attempts": 1,
           "output_message_type": "sensor_a_done",
+          "stereotype": [
+            "component_worker"
+          ],
+          "timeout_seconds": 10,
+          "idempotent": true,
+          "safe_to_retry": true,
           "pool": "default",
           "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "max_attempts": 1,
+          "retry_backoff_ms": 100
         },
         "display_name": "Sensor A",
-        "node_id": "sensor_a",
+        "alias": "sensor_a",
         "resources": {
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
           "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
+        }
       },
       {
-        "agent_type": "executor",
-        "alias": "sensor_b",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
+        "node_id": "sensor_b",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
           ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_dag_quorum",
-            "MN_WORKFLOW_STEP_ID": "sensor_b"
+          "wasm_capabilities": [],
+          "wasm_config": {
+            "blueprint": "demo_dag_quorum",
+            "step": "sensor_b",
+            "operation": "observe"
           },
-          "idempotent": true,
-          "max_attempts": 1,
           "output_message_type": "sensor_b_done",
+          "stereotype": [
+            "component_worker"
+          ],
+          "timeout_seconds": 10,
+          "idempotent": true,
+          "safe_to_retry": true,
           "pool": "default",
           "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "max_attempts": 1,
+          "retry_backoff_ms": 100
         },
         "display_name": "Sensor B",
-        "node_id": "sensor_b",
+        "alias": "sensor_b",
         "resources": {
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
           "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
+        }
       },
       {
         "agent_type": "executor",
@@ -182,7 +173,7 @@
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 5000,
           "command": [
-            "python3.12",
+            "python3",
             "worker.py"
           ],
           "environment": {
@@ -191,7 +182,7 @@
           },
           "idempotent": true,
           "max_attempts": 1,
-          "output_message_type": "sensor_c_done",
+          "output_message_type": null,
           "pool": "default",
           "pool_slots": 1,
           "retry_backoff_ms": 100,
@@ -200,7 +191,8 @@
           "timeout_seconds": 10,
           "upload_as": "worker",
           "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "workdir": "/sandbox/job/worker",
+          "workflow_complete_step": false
         },
         "display_name": "Sensor C",
         "node_id": "sensor_c",
@@ -214,46 +206,83 @@
         "type": "generic"
       },
       {
-        "agent_type": "executor",
-        "alias": "approve",
+        "node_id": "quorum_votes",
+        "role": "worker",
+        "type": "reduce",
+        "agent_type": "aggregator",
         "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
+          "complete_after": 2,
+          "output_message_type": "quorum_votes_ready"
+        }
+      },
+      {
+        "node_id": "approve",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
           ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_dag_quorum",
-            "MN_WORKFLOW_STEP_ID": "approve",
-            "MN_DEMO_FINAL_STEP": "1"
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit",
+            "artifacts.publish"
+          ],
+          "wasm_config": {
+            "blueprint": "demo_dag_quorum",
+            "step": "approve",
+            "report": {
+              "type": "runtime_demo_result",
+              "executive_summary": "Accept two successful sensor votes while one controlled vote fails.",
+              "recommended_action": "Inspect the feature-specific result and runtime events.",
+              "confidence": 1.0,
+              "next_steps": [],
+              "source_refs": [
+                "inputs.json",
+                "events.jsonl",
+                "result.json"
+              ]
+            },
+            "operation": "publish"
           },
-          "idempotent": true,
-          "max_attempts": 1,
+          "wasm_config_fields": {
+            "inputs": [
+              "inputs",
+              "payload"
+            ],
+            "input_adapter": [
+              "inputs",
+              "adapter"
+            ],
+            "feature": [
+              "demo",
+              "primary_feature"
+            ],
+            "mode": [
+              "mode"
+            ]
+          },
           "output_message_type": "final_result",
+          "stereotype": [
+            "component_worker"
+          ],
+          "timeout_seconds": 10,
+          "idempotent": true,
+          "safe_to_retry": true,
           "pool": "default",
           "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "max_attempts": 1,
+          "retry_backoff_ms": 100
         },
         "display_name": "Approve",
-        "node_id": "approve",
+        "alias": "approve",
         "resources": {
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
           "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
+        }
       },
       {
         "agent_type": "aggregator",

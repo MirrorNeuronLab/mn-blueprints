@@ -4,11 +4,13 @@ Demonstrates one MirrorNeuron feature: **LLM tool orchestration**.
 
 Use a deterministic fake model decision to call a local forecast tool.
 
+The `bounded_tool_loop` motif admits the local forecast tool, limits the fixture to one call, and records its result for replay.
+
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

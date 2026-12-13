@@ -4,11 +4,13 @@ Demonstrates one MirrorNeuron feature: **Checkpoint resume**.
 
 Checkpoint processed event IDs and ignore replayed duplicates.
 
+The worker uses `checkpointed_step` to persist the first result for each event ID and replay it when the duplicate arrives.
+
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

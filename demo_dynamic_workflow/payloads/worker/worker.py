@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Deterministic controller and template worker for the dynamic DAG demo."""
+
 from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
-
-from run_store import write_run_store
 
 
 def load_json(path_name: str) -> dict:
@@ -42,11 +41,25 @@ input_document = load_json("MN_INPUT_FILE")
 message = load_json("MN_MESSAGE_FILE")
 evidence_gap = find_key(input_document, "evidence_gap")
 evidence_gap = True if evidence_gap is None else bool(evidence_gap)
-events = [{"type": "dynamic_demo_step_observed", "payload": {"step": step, "message": f"Inspecting {step.replace('_', ' ')}", "activity_kind": "action"}}]
+events = [
+    {
+        "type": "dynamic_demo_step_observed",
+        "payload": {
+            "step": step,
+            "message": f"Inspecting {step.replace('_', ' ')}",
+            "activity_kind": "action",
+        },
+    }
+]
 outputs = {"step": step, "deterministic": True}
 
 if step == "inspect_context":
-    outputs.update({"evidence_gap": evidence_gap, "decision": "expand" if evidence_gap else "keep_fixed_path"})
+    outputs.update(
+        {
+            "evidence_gap": evidence_gap,
+            "decision": "expand" if evidence_gap else "keep_fixed_path",
+        }
+    )
     if evidence_gap:
         events.append(
             {
@@ -61,7 +74,9 @@ if step == "inspect_context":
                             "op": "add_step",
                             "id": "followup_research_1",
                             "template": "followup_research",
-                            "with": {"question": "Collect deterministic primary evidence."},
+                            "with": {
+                                "question": "Collect deterministic primary evidence."
+                            },
                         },
                         {
                             "op": "add_step",
@@ -112,9 +127,7 @@ elif step == "verify_evidence_1":
         }
     )
 elif step == "write_report":
-    inserted = (
-        ["followup_research_1", "verify_evidence_1"] if revision == 1 else []
-    )
+    inserted = ["followup_research_1", "verify_evidence_1"] if revision == 1 else []
     final_artifact = {
         "schema_version": "mn.blueprint.final_artifact.v1",
         "blueprint_id": "demo_dynamic_workflow",
@@ -141,12 +154,18 @@ elif step == "write_report":
             },
         }
     )
-    write_run_store(final_artifact, events)
+    outputs = {
+        "result": final_artifact,
+        "final_artifact": final_artifact,
+        "observations": events,
+    }
 
 print(
     json.dumps(
         {
             "outputs": outputs,
+            "artifacts": [],
+            "metrics": {},
             "events": events,
             "complete_step": outputs,
             "status": "completed",

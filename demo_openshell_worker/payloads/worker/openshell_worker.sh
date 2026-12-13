@@ -1,4 +1,9 @@
 #!/bin/sh
 set -eu
 
-printf '%s\n' '{"events":[{"type":"openshell_policy_verified","payload":{"network_policy":"deny-all","message":"Verified the sandbox deny-all network policy","activity_kind":"result"}}],"complete_step":{"config_valid":true,"network_policy":"deny-all","runner":"openshell"},"next_state":{"config_valid":true,"network_policy":"deny-all","runner":"openshell"}}'
+policy="$(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' openshell-policy.yaml)"
+if [ "$policy" != 'version: 1' ]; then
+    echo 'Expected the bundled policy with no egress grants' >&2
+    exit 1
+fi
+printf '%s\n' '{"outputs":{"result":{"config_valid":true,"network_policy":"deny-all","runner":"openshell"},"observations":[{"type":"openshell_policy_verified","payload":{"source":"openshell-policy.yaml"}}]},"artifacts":[],"metrics":{},"status":"completed"}'

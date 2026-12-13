@@ -4,11 +4,13 @@ Demonstrates one MirrorNeuron feature: **Conditional branching**.
 
 Route one transaction through exactly one risk branch and rejoin.
 
+The `conditional_branch` binding in `workflow.json` defines the low-risk case, the default high-risk path, and their shared join.
+
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

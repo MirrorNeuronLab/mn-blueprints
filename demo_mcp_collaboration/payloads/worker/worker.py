@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import sqlite3
+from contextlib import closing
 
-from common import config, exchange_store, load_json_file, output_root, write_json
-from run_store import write_run_store
+from common import config, exchange_store, load_json_file, output_root
 
 
 def start() -> dict:
@@ -83,26 +85,34 @@ def join() -> dict:
         "local_updates": updates,
         "peer_exchange": peer_exchange,
     }
-    write_run_store(
-        result,
-        [
-            {
-                "type": "mcp_exchange_published",
-                "payload": {
-                    "job_id": store.identity["job_id"],
-                    "revision": snapshot["revision"],
-                },
-            },
-            {
-                "type": "mcp_peer_snapshot_read",
-                "payload": {
-                    "peer_count": final_result["peer_count"],
-                    "saw_staged_peer_result": final_result["saw_staged_peer_result"],
-                },
-            },
-        ],
-    )
     return result
+
+
+def artifact_references() -> dict:
+    root = output_root()
+    # The server and collaboration stages have finished. Checkpoint the journal
+    # before declaring the database as one portable file.
+    with closing(sqlite3.connect(root / "mcp_exchange.sqlite3")) as connection:
+        busy, _, _ = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+        if busy:
+            raise RuntimeError("MCP exchange database could not be checkpointed")
+    references = {}
+    for name, kind in (
+        ("peer_exchange.json", "json"),
+        ("mcp_exchange.sqlite3", "sqlite3"),
+    ):
+        body = (root / name).read_bytes()
+        references[name] = {
+            "type": "artifact_ref",
+            "version": "mn.committed_json/v1"
+            if kind == "json"
+            else "mn.committed_bytes/v1",
+            "kind": kind,
+            "path": name,
+            "size_bytes": len(body),
+            "sha256": hashlib.sha256(body).hexdigest(),
+        }
+    return references
 
 
 step = os.environ.get("MN_WORKFLOW_STEP_ID", "start")
@@ -113,15 +123,26 @@ elif step == "join":
 else:
     raise RuntimeError(f"worker.py does not implement step {step}")
 
+outputs = {"result": value}
+if step == "join":
+    outputs["artifact_refs"] = artifact_references()
+
 print(
     json.dumps(
         {
             "events": [
                 {
                     "type": "mcp_demo_step_completed",
-                    "payload": {"step": step, "job_id": os.environ.get("MN_JOB_ID", "")},
+                    "payload": {
+                        "step": step,
+                        "job_id": os.environ.get("MN_JOB_ID", ""),
+                    },
                 }
             ],
+            "outputs": outputs,
+            "artifacts": [],
+            "metrics": {},
+            "status": "completed",
             "complete_step": value,
             "next_state": value,
         },

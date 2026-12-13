@@ -1,0 +1,13 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/dependencies.schema.json",
+  "motifs": [
+    {
+      "uses": "mn-motifs.workflow_stage@1",
+      "sha256": "faa391d294aa1e708348cabff7eeb84f1179e5236b991ea648ee130adfd0d809"
+    },
+    {
+      "uses": "mn-motifs.scatter_gather@1",
+      "sha256": "6a57488a088957df98c4a1daaf619eaeeb803b213cf094025af51ce93e40f17a"
+    }
+  ]
+}

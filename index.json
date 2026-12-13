@@ -29,5 +29,6 @@
   "financial_advisor",
   "research_assistant",
   "microduck_controller",
-  "ros_amr_controller"
+  "ros_amr_controller",
+  "vc_assistant"
 ]

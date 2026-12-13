@@ -20,5 +20,7 @@
       "file": "extensions/testing.json",
       "required": false
     }
-  }
+  },
+  "dependencies": "dependencies.json",
+  "payload_api": "mn.blueprint.v1"
 }

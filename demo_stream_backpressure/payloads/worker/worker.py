@@ -1,98 +1,110 @@
 #!/usr/bin/env python3
-"""Emit a burst, let the runtime queue it, and drain it through one consumer."""
-from __future__ import annotations
+"""Emit a bounded burst and record the ordered drain observed by the consumer."""
 
 import json
 import os
 import time
 from pathlib import Path
 
-from run_store import is_final_step, write_run_store
+from mn_sdk.blueprint.motifs import process_stream_item, run_checkpointed_step, stream_messages
 
 
-def load_json(path_env: str, default):
-    path = os.environ.get(path_env)
-    if not path:
-        return default
-    try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except Exception:
-        return default
-
-
-def mapping(value):
-    return value if isinstance(value, dict) else {}
+def document(name):
+    path = os.environ.get(name)
+    return json.loads(Path(path).read_text()) if path else {}
 
 
 step = os.environ.get("MN_WORKFLOW_STEP_ID", "produce")
-payload = mapping(load_json("MN_INPUT_FILE", {}))
-context = mapping(load_json("MN_CONTEXT_FILE", {}))
+burst_size = int(os.environ.get("MN_STREAM_BURST_SIZE", "10"))
+bound = int(os.environ.get("MN_STREAM_QUEUE_BOUND", "3"))
+stream_id = "bounded-burst-v1"
 events = [{"type": "demo_step_observed", "payload": {"step": step}}]
 result = {"demo": "demo_stream_backpressure", "step": step, "deterministic": True}
-next_state = mapping(context.get("agent_state"))
-emit_messages = []
-complete = True
-burst_size = int(os.environ.get("MN_STREAM_BURST_SIZE", "10"))
-queue_bound = int(os.environ.get("MN_STREAM_QUEUE_BOUND", "3"))
+state = document("MN_CONTEXT_FILE").get("agent_state") or {}
+output = {"events": events, "next_state": state}
 
 if step == "produce":
-    stream_id = "bounded-burst-v1"
-    emit_messages = [
-        {
-            "to": "consume",
-            "type": "stream_item",
-            "payload": {"stream_id": stream_id, "sequence": sequence, "value": sequence * 10, "terminal": sequence == burst_size - 1},
-            "stream": {"stream_id": stream_id, "sequence": sequence, "end": sequence == burst_size - 1},
-        }
-        for sequence in range(burst_size)
-    ]
-    result["producer"] = {"emitted": burst_size, "stream_id": stream_id, "queue_bound": queue_bound}
+    values = (i * 10 for i in range(burst_size))
+    output["emit_messages"] = list(stream_messages(values, stream_id, "consume"))
+    result["producer"] = {"stream_id": stream_id, "emitted": burst_size, "queue_bound": bound}
     events.append({"type": "stream_burst_emitted", "payload": result["producer"]})
-elif step == "consume":
-    item = mapping(payload.get("stream_item")) or payload
-    if "sequence" not in item or "stream_id" not in item:
-        result["consumer"] = {"status": "waiting_for_stream_items"}
-        events.append({"type": "stream_control_message_ignored", "payload": result["consumer"]})
-        complete = False
-    else:
-        time.sleep(int(os.environ.get("MN_STREAM_CONSUME_DELAY_MS", "60")) / 1_000)
-        stream = mapping(next_state.get("stream_backpressure"))
-        processed = list(stream.get("processed_sequences") or [])
-        sequence = item["sequence"]
-        duplicate = sequence in processed
-        if not duplicate:
-            processed.append(sequence)
-        stream = {"stream_id": item["stream_id"], "processed_sequences": sorted(processed), "duplicates": int(stream.get("duplicates", 0)) + int(duplicate)}
-        next_state = {"stream_backpressure": stream}
-        events.append({"type": "stream_item_processed", "payload": {"sequence": sequence, "processed_count": len(processed), "queue_bound": queue_bound, "duplicate": duplicate}})
-        if item.get("terminal") and len(processed) == burst_size:
-            result["backpressure"] = {"producer_emitted": burst_size, "consumer_processed": len(processed), "queue_bound": queue_bound, "policy": "block", "drained_sequences": sorted(processed), "duplicates": stream["duplicates"]}
-            events.append(
-                {
-                    "type": "stream_burst_emitted",
-                    "payload": {
-                        "emitted": burst_size,
-                        "stream_id": item["stream_id"],
-                        "queue_bound": queue_bound,
-                    },
-                }
-            )
-            events.append({"type": "stream_drain_completed", "payload": result["backpressure"]})
-        else:
-            result["backpressure"] = {"processed": len(processed), "waiting_for": burst_size - len(processed), "queue_bound": queue_bound}
-            complete = False
-else:
-    result["status"] = "ok"
-
-if step == "consume" and complete and is_final_step("demo_stream_backpressure", step):
-    write_run_store(result, events)
-
-output = {"events": events, "next_state": next_state}
-if emit_messages:
-    output["emit_messages"] = emit_messages
-if complete:
     output["complete_step"] = result
-    if step == "consume":
-        # The sink receives one terminal result after the full burst has drained.
-        output["emit_messages"] = [{"to": "report_sink", "type": "final_result", "payload": result}]
+else:
+    payload = document("MN_INPUT_FILE")
+    item = payload.get("stream_item") or payload
+    if "sequence" not in item or "stream_id" not in item:
+        events.append(
+            {
+                "type": "stream_control_message_ignored",
+                "payload": {"status": "waiting_for_stream_items"},
+            }
+        )
+    else:
+
+        def process(record):
+            time.sleep(int(os.environ.get("MN_STREAM_CONSUME_DELAY_MS", "60")) / 1000)
+            return record["value"]
+
+        def emit(value, key):
+            run_checkpointed_step(json.dumps(key), json.dumps(value), lambda _: value)
+
+        def checkpoint(cursor):
+            state["stream_backpressure"] = cursor
+
+        cursor = state.get("stream_backpressure")
+        if cursor and "processed_sequences" in cursor:
+            sequences = cursor["processed_sequences"]
+            if sequences != list(range(len(sequences))):
+                raise ValueError("Saved burst contains a sequence gap")
+            cursor = {
+                "stream_id": cursor["stream_id"],
+                "next_sequence": len(sequences),
+                "duplicates": cursor["duplicates"],
+                "closed": len(sequences) == burst_size,
+            }
+        delivery = process_stream_item(
+            item, cursor, process=process, emit=emit, checkpoint=checkpoint
+        )
+        saved = delivery["checkpoint"]
+        events.append(
+            {
+                "type": "stream_item_processed",
+                "payload": {
+                    "sequence": item["sequence"],
+                    "processed_count": saved["next_sequence"],
+                    "queue_bound": bound,
+                    "duplicate": delivery["duplicate"],
+                },
+            }
+        )
+        if delivery["drained"]:
+            count = saved["next_sequence"]
+            result["backpressure"] = {
+                "producer_emitted": count,
+                "consumer_processed": count,
+                "queue_bound": bound,
+                "policy": "block",
+                "drained_sequences": list(range(count)),
+                "duplicates": saved["duplicates"],
+            }
+            events.extend(
+                [
+                    {
+                        "type": "stream_burst_emitted",
+                        "payload": {"emitted": count, "stream_id": stream_id, "queue_bound": bound},
+                    },
+                    {"type": "stream_drain_completed", "payload": result["backpressure"]},
+                ]
+            )
+            output.update(
+                complete_step=result,
+                emit_messages=[
+                    {
+                        "to": "publish_result",
+                        "type": "final_result",
+                        "payload": {"result": result, "observations": events},
+                    }
+                ],
+            )
+
 print(json.dumps(output, sort_keys=True))

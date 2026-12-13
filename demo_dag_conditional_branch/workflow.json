@@ -5,40 +5,13 @@
   },
   "edges": [
     {
+      "id": "join_to_publish_result",
+      "from": "join",
+      "to": "publish_result",
       "accepts": [
         "done"
       ],
-      "from": "route",
-      "id": "route_to_low_risk",
-      "required": true,
-      "to": "low_risk"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "route",
-      "id": "route_to_high_risk",
-      "required": true,
-      "to": "high_risk"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "low_risk",
-      "id": "low_risk_to_join",
-      "required": true,
-      "to": "join"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "high_risk",
-      "id": "high_risk_to_join",
-      "required": true,
-      "to": "join"
+      "required": true
     }
   ],
   "entrypoint": "route",
@@ -47,7 +20,7 @@
     "strategy": "serial"
   },
   "mode": "static_dag",
-  "sink": "join",
+  "sink": "publish_result",
   "source": "route",
   "steps": [
     {
@@ -128,9 +101,37 @@
       "id": "join",
       "kind": "task",
       "label": "Join",
-      "run": "join",
-      "trigger_rule": "none_failed_min_one_success"
+      "run": "join"
+    },
+    {
+      "id": "publish_result",
+      "label": "Publish result",
+      "kind": "sink",
+      "run": "publish_result",
+      "goal": "Publish the completed evidence and its run artifacts."
     }
   ],
-  "workflow_id": "demo_dag_conditional_branch_v2"
+  "workflow_id": "demo_dag_conditional_branch_v2",
+  "motifs": [
+    {
+      "uses": "mn-motifs.conditional_branch@1",
+      "sha256": "a43b466e0505b2db058d9cfe81edfac22e4793a6c7e154b8ab70bcb674868854",
+      "bindings": {
+        "branch": {
+          "step": "route",
+          "agents": [
+            "low_risk",
+            "high_risk"
+          ],
+          "options": {
+            "path": "payload.outputs.selected_branch",
+            "cases": [
+              "low_risk"
+            ],
+            "join": "join"
+          }
+        }
+      }
+    }
+  ]
 }

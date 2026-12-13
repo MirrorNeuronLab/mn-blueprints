@@ -4,7 +4,7 @@
   "agents": {
     "schema": "mn.agents.communication_graph/v1",
     "entrypoints": [
-      "generate"
+      "observe_request"
     ],
     "nodes": [
       {
@@ -12,7 +12,7 @@
         "alias": "generate",
         "display_name": "OpenCode generator",
         "agent_type": "executor",
-        "role": "root_coordinator",
+        "role": "worker",
         "type": "generic",
         "config": {
           "runner_module": "MirrorNeuron.Runner.OpenShell",
@@ -118,6 +118,27 @@
         }
       },
       {
+        "node_id": "observe_request",
+        "role": "root_coordinator",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
+          ],
+          "wasm_capabilities": [],
+          "wasm_config": {
+            "blueprint": "demo_openshell_code_generation",
+            "step": "observe_request",
+            "operation": "observe"
+          },
+          "output_message_type": "request_ready",
+          "stereotype": [
+            "component_worker"
+          ]
+        }
+      },
+      {
         "node_id": "report_sink",
         "alias": "result_sink",
         "agent_type": "aggregator",
@@ -131,6 +152,12 @@
       }
     ],
     "edges": [
+      {
+        "edge_id": "request_to_generate",
+        "from_node": "observe_request",
+        "to_node": "generate",
+        "message_type": "request_ready"
+      },
       {
         "edge_id": "generate_to_verify",
         "from_node": "generate",
@@ -166,10 +193,20 @@
             "role": "Verify and return the generated HTML."
           }
         ]
+      },
+      "observe_request": {
+        "strategy": "single",
+        "type": "worker",
+        "workers": [
+          {
+            "id": "observe_request",
+            "role": "Observe the generation request."
+          }
+        ]
       }
     },
     "initial_inputs": {
-      "generate": [
+      "observe_request": [
         {
           "task": "generate_pizza_page"
         }

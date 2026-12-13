@@ -21,6 +21,15 @@
       "id": "worker_to_collect",
       "required": true,
       "to": "collect"
+    },
+    {
+      "id": "collect_to_publish_result",
+      "from": "collect",
+      "to": "publish_result",
+      "accepts": [
+        "done"
+      ],
+      "required": true
     }
   ],
   "entrypoint": "scatter",
@@ -29,7 +38,7 @@
     "strategy": "serial"
   },
   "mode": "static_dag",
-  "sink": "collect",
+  "sink": "publish_result",
   "source": "scatter",
   "steps": [
     {
@@ -91,6 +100,13 @@
       "kind": "task",
       "label": "Collect",
       "run": "collect"
+    },
+    {
+      "id": "publish_result",
+      "label": "Publish result",
+      "kind": "sink",
+      "run": "publish_result",
+      "goal": "Publish the completed evidence and its run artifacts."
     }
   ],
   "workflow_id": "demo_dag_scatter_gather_v2"

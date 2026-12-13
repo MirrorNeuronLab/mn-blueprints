@@ -12,6 +12,15 @@
       "id": "produce_to_consume",
       "required": true,
       "to": "consume"
+    },
+    {
+      "id": "consume_to_publish_result",
+      "from": "consume",
+      "to": "publish_result",
+      "accepts": [
+        "done"
+      ],
+      "required": true
     }
   ],
   "entrypoint": "produce",
@@ -20,7 +29,7 @@
     "strategy": "serial"
   },
   "mode": "static_dag",
-  "sink": "consume",
+  "sink": "publish_result",
   "source": "produce",
   "steps": [
     {
@@ -62,6 +71,13 @@
       "kind": "task",
       "label": "Consume",
       "run": "consume"
+    },
+    {
+      "id": "publish_result",
+      "label": "Publish result",
+      "kind": "sink",
+      "run": "publish_result",
+      "goal": "Publish the completed evidence and its run artifacts."
     }
   ],
   "workflow_id": "demo_stream_backpressure_v2"

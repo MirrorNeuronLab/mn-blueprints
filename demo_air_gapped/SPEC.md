@@ -3,10 +3,9 @@
 `demo_air_gapped` demonstrates the `mn.payloads.v1` contract and
 `mn.backup.v2` air-gap capsule.
 
-The manifest pins every Python package by distribution name and version. A
-package with `source: payload` resolves only from its declared path below
-`payloads/skills` or `payloads/agents`. Payload packages take precedence over a
-GAR package with the same normalized name and version.
+The payload declares the local prompt and formatting skill in `dependencies.skills`.
+Two checksummed WIT packages supply structured inference and publication. The
+worker bindings link these payloads without looking up the motif catalog.
 
 The `runtime.models.primary.source` object declares a GGUF model below
 `payloads/models`, plus the projector and license. MirrorNeuron hashes these

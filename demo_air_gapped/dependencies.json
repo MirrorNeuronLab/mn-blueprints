@@ -10,22 +10,22 @@
       "version": ">=1.3.47"
     }
   ],
-  "agents": [
+  "packages": [
     {
-      "format": "source",
-      "name": "mn-demo-airgap-analyzer-agent",
-      "path": "agents/demo_airgap_analyzer_agent",
+      "type": "wit",
       "source": "payload",
-      "type": "pip",
-      "version": ">=1.3.47"
+      "name": "mn_motifs_workflow_stage",
+      "version": "1.0.0",
+      "path": "wasm/packages/workflow_stage.wasm",
+      "sha256": "faa391d294aa1e708348cabff7eeb84f1179e5236b991ea648ee130adfd0d809"
     },
     {
-      "format": "source",
-      "name": "mn-demo-airgap-reporter-agent",
-      "path": "agents/demo_airgap_reporter_agent",
+      "type": "wit",
       "source": "payload",
-      "type": "pip",
-      "version": ">=1.3.47"
+      "name": "mn_motifs_structured_model",
+      "version": "1.0.0",
+      "path": "wasm/packages/structured_model.wasm",
+      "sha256": "0f902fe40723681a8e5cf35e0b2eff9ef4b52698fd072b4c7819684b7d96e1e7"
     }
   ]
 }

@@ -27,15 +27,25 @@
         "to_node": "join"
       },
       {
-        "edge_id": "join_to_report_sink",
+        "edge_id": "join_to_publish_exchange",
         "from_node": "join",
         "message_type": "final_result",
-        "to_node": "report_sink"
+        "to_node": "publish_exchange"
+      },
+      {
+        "edge_id": "exchange_to_publish_result",
+        "from_node": "publish_exchange",
+        "message_type": "exchange_published",
+        "to_node": "publish_result"
+      },
+      {
+        "from_node": "publish_result",
+        "to_node": "report_sink",
+        "message_type": "published",
+        "edge_id": "publish_to_sink"
       }
     ],
-    "entrypoints": [
-      "start"
-    ],
+    "entrypoints": ["start"],
     "nodes": [
       {
         "agent_type": "executor",
@@ -46,13 +56,12 @@
           "beacon_interval_ms": 1000,
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 30000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
+          "command": ["python3", "worker.py"],
           "environment": {
             "MN_BLUEPRINT_ID": "demo_mcp_collaboration",
-            "MN_WORKFLOW_STEP_ID": "start"
+            "MN_WORKFLOW_STEP_ID": "start",
+            "PYTHONPATH": "../skills/mcp_server_skill/src:../skills/mcp_client_skill/src",
+            "MN_BLUEPRINT_CONFIG_JSON": ""
           },
           "idempotent": true,
           "max_attempts": 1,
@@ -65,7 +74,22 @@
           "timeout_seconds": 10,
           "upload_as": "worker",
           "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "workdir": "/sandbox/job/worker",
+          "upload_paths": [
+            {
+              "source": "worker",
+              "target": "worker"
+            },
+            {
+              "source": "skills",
+              "target": "skills"
+            },
+            {
+              "source": "config",
+              "target": "config"
+            }
+          ],
+          "pass_env": ["MN_HOME", "MN_CONTEXT_ADDR", "MN_GRPC_TARGET"]
         },
         "display_name": "Publish Local Exchange",
         "node_id": "start",
@@ -87,13 +111,12 @@
           "beacon_interval_ms": 1000,
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 30000,
-          "command": [
-            "python3.12",
-            "serve.py"
-          ],
+          "command": ["python3", "serve.py"],
           "environment": {
             "MN_BLUEPRINT_ID": "demo_mcp_collaboration",
-            "MN_WORKFLOW_STEP_ID": "serve"
+            "MN_WORKFLOW_STEP_ID": "serve",
+            "PYTHONPATH": "../skills/mcp_server_skill/src:../skills/mcp_client_skill/src",
+            "MN_BLUEPRINT_CONFIG_JSON": ""
           },
           "idempotent": true,
           "max_attempts": 1,
@@ -106,7 +129,22 @@
           "timeout_seconds": 30,
           "upload_as": "worker",
           "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "workdir": "/sandbox/job/worker",
+          "upload_paths": [
+            {
+              "source": "worker",
+              "target": "worker"
+            },
+            {
+              "source": "skills",
+              "target": "skills"
+            },
+            {
+              "source": "config",
+              "target": "config"
+            }
+          ],
+          "pass_env": ["MN_HOME", "MN_CONTEXT_ADDR", "MN_GRPC_TARGET"]
         },
         "display_name": "Serve Job MCP",
         "node_id": "serve",
@@ -128,34 +166,40 @@
           "beacon_interval_ms": 1000,
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 30000,
-          "command": [
-            "python3.12",
-            "collaborate.py"
-          ],
+          "command": ["python3", "collaborate.py"],
           "environment": {
             "MN_BLUEPRINT_ID": "demo_mcp_collaboration",
-            "MN_WORKFLOW_STEP_ID": "collaborate"
+            "MN_WORKFLOW_STEP_ID": "collaborate",
+            "PYTHONPATH": "../skills/mcp_server_skill/src:../skills/mcp_client_skill/src",
+            "MN_BLUEPRINT_CONFIG_JSON": ""
           },
           "idempotent": true,
           "max_attempts": 1,
           "output_message_type": "collaborate_done",
           "pool": "default",
           "pool_slots": 1,
-          "python_environment": {
-            "packages": [
-              "grpcio>=1.82.1,<2",
-              "protobuf>=7.35.1,<8",
-              "mirrorneuron-mcp-client-skill>=1.3.47",
-              "mirrorneuron-mcp-server-skill>=1.3.47"
-            ]
-          },
           "retry_backoff_ms": 100,
           "runner_module": "MirrorNeuron.Runner.HostLocal",
           "safe_to_retry": true,
           "timeout_seconds": 25,
           "upload_as": "worker",
           "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "workdir": "/sandbox/job/worker",
+          "upload_paths": [
+            {
+              "source": "worker",
+              "target": "worker"
+            },
+            {
+              "source": "skills",
+              "target": "skills"
+            },
+            {
+              "source": "config",
+              "target": "config"
+            }
+          ],
+          "pass_env": ["MN_HOME", "MN_CONTEXT_ADDR", "MN_GRPC_TARGET"]
         },
         "display_name": "Read Peer Exchanges",
         "node_id": "collaborate",
@@ -177,14 +221,13 @@
           "beacon_interval_ms": 1000,
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 30000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
+          "command": ["python3", "worker.py"],
           "environment": {
             "MN_DEMO_FINAL_STEP": "1",
             "MN_BLUEPRINT_ID": "demo_mcp_collaboration",
-            "MN_WORKFLOW_STEP_ID": "join"
+            "MN_WORKFLOW_STEP_ID": "join",
+            "PYTHONPATH": "../skills/mcp_server_skill/src:../skills/mcp_client_skill/src",
+            "MN_BLUEPRINT_CONFIG_JSON": ""
           },
           "idempotent": true,
           "max_attempts": 1,
@@ -197,7 +240,22 @@
           "timeout_seconds": 10,
           "upload_as": "worker",
           "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "workdir": "/sandbox/job/worker",
+          "upload_paths": [
+            {
+              "source": "worker",
+              "target": "worker"
+            },
+            {
+              "source": "skills",
+              "target": "skills"
+            },
+            {
+              "source": "config",
+              "target": "config"
+            }
+          ],
+          "pass_env": ["MN_HOME", "MN_CONTEXT_ADDR", "MN_GRPC_TARGET"]
         },
         "display_name": "Finalize Evidence",
         "node_id": "join",
@@ -209,6 +267,56 @@
         },
         "role": "worker",
         "type": "generic"
+      },
+      {
+        "node_id": "publish_exchange",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/mcp-demo-publication.wasm",
+          "wasm_capabilities": ["artifacts.publish"],
+          "output_message_type": "exchange_published",
+          "stereotype": ["component_worker"]
+        }
+      },
+      {
+        "node_id": "publish_result",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": ["mn-motifs.workflow_stage@1"],
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit",
+            "artifacts.publish"
+          ],
+          "wasm_config": {
+            "blueprint": "demo_mcp_collaboration",
+            "step": "publish_result",
+            "report": {
+              "type": "runtime_demo_result",
+              "executive_summary": "The local exchange and peer responses are recorded in the evidence.",
+              "recommended_action": "Inspect the feature-specific result and runtime events.",
+              "confidence": 1.0,
+              "next_steps": [],
+              "source_refs": [
+                "peer_exchange.json",
+                "mcp_exchange.sqlite3",
+                "result.json"
+              ]
+            },
+            "operation": "publish"
+          },
+          "wasm_config_fields": {
+            "inputs": ["inputs", "payload"],
+            "input_adapter": ["inputs", "adapter"],
+            "feature": ["demo", "primary_feature"],
+            "mode": ["mode"]
+          },
+          "output_message_type": "published",
+          "stereotype": ["component_worker"]
+        }
       },
       {
         "agent_type": "aggregator",
@@ -292,16 +400,32 @@
             "role": "Run the start workflow step."
           }
         ]
+      },
+      "publish_exchange": {
+        "strategy": "single",
+        "type": "worker",
+        "workers": [
+          {
+            "id": "publish_exchange",
+            "role": "Publish the verified MCP exchange files."
+          }
+        ]
+      },
+      "publish_result": {
+        "strategy": "single",
+        "type": "worker",
+        "workers": [
+          {
+            "id": "publish_result",
+            "role": "Publish the completed result."
+          }
+        ]
       }
     },
     "initial_inputs": {
       "start": [
         {
-          "records": [
-            1,
-            2,
-            3
-          ],
+          "records": [1, 2, 3],
           "scenario": "demo_mcp_collaboration",
           "seed": 42
         }
@@ -355,11 +479,7 @@
       "name": "mn-job-collaboration",
       "origin": "internal",
       "port": "${config.collaboration.port}",
-      "tags": [
-        "mcp",
-        "job-collaboration",
-        "demo_mcp_collaboration"
-      ]
+      "tags": ["mcp", "job-collaboration", "demo_mcp_collaboration"]
     }
   ],
   "type": "service",

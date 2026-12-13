@@ -3,17 +3,6 @@
   "dynamic": {
     "enabled": false
   },
-  "edges": [
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "run",
-      "id": "run_to_publish",
-      "required": true,
-      "to": "publish"
-    }
-  ],
   "entrypoint": "run",
   "execution": {
     "max_parallel_steps": 4,
@@ -24,7 +13,6 @@
   "source": "run",
   "steps": [
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -34,17 +22,17 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "run_done"
-      ],
+      "emits": "run_done",
       "goal": "Run the run stage.",
       "id": "run",
       "kind": "task",
       "label": "Run",
-      "run": "run"
+      "run": {
+        "definition": "steps.incident"
+      },
+      "needs": []
     },
     {
-      "action": "run_worker",
       "control": {
         "failure_policy": "fail_workflow",
         "required": true,
@@ -54,14 +42,36 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "publish_done"
-      ],
+      "emits": "publish_done",
       "goal": "Run the publish stage.",
       "id": "publish",
       "kind": "task",
       "label": "Publish",
-      "run": "publish"
+      "run": {
+        "definition": "mn_sdk.integrations.wit_step",
+        "with": {
+          "agent_id": "result_publisher",
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "run",
+              "path": [
+                "result"
+              ]
+            },
+            "observations": {
+              "$ref": "upstream",
+              "step_id": "run",
+              "path": [
+                "observations"
+              ]
+            }
+          }
+        }
+      },
+      "needs": [
+        "run"
+      ]
     }
   ],
   "workflow_id": "demo_python_sdk_workflow_v2"

@@ -12,6 +12,15 @@
       "id": "run_to_publish",
       "required": true,
       "to": "publish"
+    },
+    {
+      "id": "publish_to_publish_result",
+      "from": "publish",
+      "to": "publish_result",
+      "accepts": [
+        "done"
+      ],
+      "required": true
     }
   ],
   "entrypoint": "run",
@@ -20,7 +29,7 @@
     "strategy": "serial"
   },
   "mode": "static_dag",
-  "sink": "publish",
+  "sink": "publish_result",
   "source": "run",
   "steps": [
     {
@@ -62,6 +71,13 @@
       "kind": "task",
       "label": "Publish",
       "run": "publish"
+    },
+    {
+      "id": "publish_result",
+      "label": "Publish result",
+      "kind": "sink",
+      "run": "publish_result",
+      "goal": "Publish the completed evidence and its run artifacts."
     }
   ],
   "workflow_id": "demo_observability_trace_v2"

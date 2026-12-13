@@ -85,7 +85,7 @@
   "privacy": {
     "classification": "internal"
   },
-  "summary": "Compute and verify a checksum in a minimal Alpine container.",
+  "summary": "Compute and verify a checksum in a slim Python container.",
   "users": [
     "MirrorNeuron developers and runtime evaluators."
   ],

@@ -3,26 +3,7 @@
   "dynamic": {
     "enabled": false
   },
-  "edges": [
-    {
-      "accepts": [
-        "failed"
-      ],
-      "from": "primary",
-      "id": "primary_to_fallback",
-      "required": true,
-      "to": "fallback"
-    },
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "fallback",
-      "id": "fallback_to_report",
-      "required": true,
-      "to": "report"
-    }
-  ],
+  "edges": [],
   "entrypoint": "primary",
   "execution": {
     "max_parallel_steps": 4,
@@ -70,8 +51,7 @@
       "id": "fallback",
       "kind": "task",
       "label": "Fallback",
-      "run": "fallback",
-      "trigger_rule": "one_failed"
+      "run": "fallback"
     },
     {
       "action": "run_worker",
@@ -94,5 +74,20 @@
       "run": "report"
     }
   ],
-  "workflow_id": "demo_dag_failure_fallback_v2"
+  "workflow_id": "demo_dag_failure_fallback_v2",
+  "motifs": [
+    {
+      "uses": "mn-motifs.failure_fallback@1",
+      "sha256": "372577ac0be070c4af1bd50b2e10a38659e83ae1d209a5bfbb80fbd34f2d2045",
+      "bindings": {
+        "attempt": {
+          "step": "primary",
+          "agents": [
+            "fallback",
+            "report"
+          ]
+        }
+      }
+    }
+  ]
 }

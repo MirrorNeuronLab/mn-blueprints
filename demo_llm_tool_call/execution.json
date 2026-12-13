@@ -1,121 +1,15 @@
 {
   "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/execution.schema.json",
   "agents": {
-    "edges": [
-      {
-        "edge_id": "run_to_publish",
-        "from_node": "run",
-        "message_type": "run_done",
-        "to_node": "publish"
+    "registry": {
+      "result_publisher": {
+        "wit": "publish"
       },
-      {
-        "edge_id": "publish_to_report_sink",
-        "from_node": "publish",
-        "message_type": "final_result",
-        "to_node": "report_sink"
+      "feature_worker": {
+        "handler": "worker:main",
+        "role": "Forecast tool caller"
       }
-    ],
-    "entrypoints": [
-      "run"
-    ],
-    "nodes": [
-      {
-        "agent_type": "executor",
-        "alias": "run",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 300000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_llm_tool_call",
-            "MN_WORKFLOW_STEP_ID": "run"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": null,
-          "pool": "default",
-          "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 300,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Run",
-        "node_id": "run",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "root_coordinator",
-        "type": "generic"
-      },
-      {
-        "agent_type": "executor",
-        "alias": "publish",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 300000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_llm_tool_call",
-            "MN_WORKFLOW_STEP_ID": "publish",
-            "MN_DEMO_FINAL_STEP": "1"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": null,
-          "pool": "default",
-          "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 300,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Publish",
-        "node_id": "publish",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
-      },
-      {
-        "agent_type": "aggregator",
-        "alias": "result_sink",
-        "config": {
-          "complete_on_message": true,
-          "complete_run": true,
-          "terminal_sink": true
-        },
-        "node_id": "report_sink",
-        "role": "result_sink",
-        "type": "reduce"
-      }
-    ],
-    "schema": "mn.agents.communication_graph/v1"
+    }
   },
   "job_name": "demo-llm-tool-call",
   "policies": {
@@ -144,43 +38,6 @@
     }
   },
   "runtime": {
-    "bindings": {
-      "publish": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "publish",
-            "role": "Run this workflow step."
-          }
-        ]
-      },
-      "run": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "run",
-            "role": "Run this workflow step."
-          }
-        ]
-      }
-    },
-    "initial_inputs": {
-      "run": [
-        {
-          "records": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "scenario": "demo_llm_tool_call",
-          "seed": 42
-        }
-      ]
-    },
     "store": {
       "path": "~/.mn/runs/${run_id}",
       "type": "local_run_store"
@@ -204,5 +61,95 @@
       }
     }
   },
-  "mode": "explicit"
+  "mode": "compiled",
+  "workers": {
+    "by_step": {
+      "publish": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
+          ],
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit",
+            "artifacts.publish"
+          ],
+          "wasm_config": {
+            "blueprint": "demo_llm_tool_call",
+            "step": "publish",
+            "report": {
+              "type": "runtime_demo_result",
+              "executive_summary": "Use a deterministic fake model decision to call a local forecast tool.",
+              "recommended_action": "Inspect the feature-specific result and runtime events.",
+              "confidence": 1.0,
+              "next_steps": [],
+              "source_refs": [
+                "inputs.json",
+                "events.jsonl",
+                "result.json"
+              ]
+            },
+            "operation": "publish"
+          },
+          "wasm_config_fields": {
+            "inputs": [
+              "inputs",
+              "payload"
+            ],
+            "input_adapter": [
+              "inputs",
+              "adapter"
+            ],
+            "feature": [
+              "demo",
+              "primary_feature"
+            ],
+            "mode": [
+              "mode"
+            ]
+          },
+          "stereotype": [
+            "component_worker"
+          ]
+        }
+      },
+      "run": {
+        "uses": "mn-motifs.worker_python_host@1",
+        "with": {
+          "environment": {
+            "MN_BLUEPRINT_ID": "demo_llm_tool_call",
+            "MN_WORKFLOW_STEP_ID": "run"
+          },
+          "idempotent": true,
+          "max_attempts": 1,
+          "pool": "default",
+          "pool_slots": 1,
+          "retry_backoff_ms": 100,
+          "safe_to_retry": true,
+          "timeout_seconds": 300,
+          "stereotype": [
+            "blueprint_host_worker"
+          ],
+          "command": [
+            "python3",
+            "worker.py"
+          ],
+          "upload_path": "worker",
+          "upload_as": "worker",
+          "workdir": "/sandbox/job/worker",
+          "upload_paths": [
+            {
+              "source": "worker",
+              "target": "worker"
+            }
+          ],
+          "motifs": [
+            "mn-motifs.bounded_tool_loop@1"
+          ]
+        }
+      }
+    }
+  }
 }

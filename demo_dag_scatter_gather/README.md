@@ -4,11 +4,13 @@ Demonstrates one MirrorNeuron feature: **Runtime scatter/gather**.
 
 Dynamically map five records and collect their scores.
 
+The `scatter_gather` motif asks Core to run one task per record, accepts results in any order, and reduces them once in input order.
+
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

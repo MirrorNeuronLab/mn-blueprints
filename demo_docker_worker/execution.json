@@ -20,91 +20,107 @@
     ],
     "nodes": [
       {
-        "agent_type": "executor",
+        "node_id": "run",
         "alias": "run",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
+        "display_name": "Run",
+        "role": "root_coordinator",
+        "uses": "mn-motifs.worker_python_docker@1",
+        "with": {
           "command": [
             "sh",
             "docker_worker.sh"
           ],
-          "docker_worker_image": "worker/docker_worker",
+          "docker_worker_image": "docker_worker",
+          "image": "localhost/mirror-neuron/demo-docker-worker:local",
+          "upload_path": "worker",
+          "upload_as": "worker",
           "environment": {
             "MN_BLUEPRINT_ID": "demo_docker_worker",
             "MN_WORKFLOW_STEP_ID": "run"
           },
-          "idempotent": true,
-          "image": "mirror-neuron/demo-docker-worker:local",
-          "max_attempts": 1,
           "output_message_type": "run_done",
-          "pool": "default",
-          "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "reuse_shared_container": true,
-          "runner_module": "MirrorNeuron.Runner.DockerWorker",
-          "safe_to_retry": true,
-          "shared_container": true,
+          "agent_beacon_required": false,
+          "beacon_interval_ms": 1000,
+          "beacon_timeout_ms": 5000,
           "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/mn/job/worker"
+          "max_attempts": 1,
+          "retry_backoff_ms": 100
         },
-        "display_name": "Run",
-        "node_id": "run",
         "resources": {
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
           "runtime_driver": "docker_worker"
-        },
-        "role": "root_coordinator",
-        "type": "generic"
+        }
       },
       {
-        "agent_type": "executor",
-        "alias": "publish",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
+        "node_id": "publish",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
           ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_docker_worker",
-            "MN_WORKFLOW_STEP_ID": "publish",
-            "MN_DEMO_FINAL_STEP": "1"
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit",
+            "artifacts.publish"
+          ],
+          "wasm_config": {
+            "blueprint": "demo_docker_worker",
+            "step": "publish",
+            "report": {
+              "type": "runtime_demo_result",
+              "executive_summary": "Compute and verify a checksum in a slim Python container.",
+              "recommended_action": "Inspect the feature-specific result and runtime events.",
+              "confidence": 1.0,
+              "next_steps": [],
+              "source_refs": [
+                "inputs.json",
+                "events.jsonl",
+                "result.json"
+              ]
+            },
+            "operation": "publish"
           },
-          "idempotent": true,
-          "max_attempts": 1,
+          "wasm_config_fields": {
+            "inputs": [
+              "inputs",
+              "payload"
+            ],
+            "input_adapter": [
+              "inputs",
+              "adapter"
+            ],
+            "feature": [
+              "demo",
+              "primary_feature"
+            ],
+            "mode": [
+              "mode"
+            ]
+          },
           "output_message_type": "final_result",
+          "stereotype": [
+            "component_worker"
+          ],
+          "timeout_seconds": 10,
+          "idempotent": true,
+          "safe_to_retry": true,
           "pool": "default",
           "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "max_attempts": 1,
+          "retry_backoff_ms": 100
         },
         "display_name": "Publish",
-        "node_id": "publish",
+        "alias": "publish",
         "resources": {
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
           "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
+        }
       },
       {
         "agent_type": "aggregator",

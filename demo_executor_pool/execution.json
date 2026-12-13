@@ -1,331 +1,18 @@
 {
   "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/execution.schema.json",
   "agents": {
-    "edges": [
-      {
-        "edge_id": "start_to_worker_a",
-        "from_node": "start",
-        "message_type": "start_done",
-        "to_node": "worker_a"
+    "registry": {
+      "stage_observer": {
+        "wit": "observe"
       },
-      {
-        "edge_id": "start_to_worker_b",
-        "from_node": "start",
-        "message_type": "start_done",
-        "to_node": "worker_b"
+      "result_publisher": {
+        "wit": "publish"
       },
-      {
-        "edge_id": "start_to_worker_c",
-        "from_node": "start",
-        "message_type": "start_done",
-        "to_node": "worker_c"
-      },
-      {
-        "edge_id": "start_to_worker_d",
-        "from_node": "start",
-        "message_type": "start_done",
-        "to_node": "worker_d"
-      },
-      {
-        "edge_id": "worker_a_to_join",
-        "from_node": "worker_a",
-        "message_type": "worker_a_done",
-        "to_node": "join"
-      },
-      {
-        "edge_id": "worker_b_to_join",
-        "from_node": "worker_b",
-        "message_type": "worker_b_done",
-        "to_node": "join"
-      },
-      {
-        "edge_id": "worker_c_to_join",
-        "from_node": "worker_c",
-        "message_type": "worker_c_done",
-        "to_node": "join"
-      },
-      {
-        "edge_id": "worker_d_to_join",
-        "from_node": "worker_d",
-        "message_type": "worker_d_done",
-        "to_node": "join"
-      },
-      {
-        "edge_id": "join_to_report_sink",
-        "from_node": "join",
-        "message_type": "final_result",
-        "to_node": "report_sink"
+      "lease_worker": {
+        "handler": "worker:main",
+        "role": "Hold the assigned lease"
       }
-    ],
-    "entrypoints": [
-      "start"
-    ],
-    "nodes": [
-      {
-        "agent_type": "executor",
-        "alias": "start",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_executor_pool",
-            "MN_WORKFLOW_STEP_ID": "start"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": "start_done",
-          "pool": "default",
-          "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Start",
-        "node_id": "start",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "root_coordinator",
-        "type": "generic"
-      },
-      {
-        "agent_type": "executor",
-        "alias": "worker_a",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_executor_pool",
-            "MN_DEMO_SLEEP_MS": "350",
-            "MN_WORKFLOW_STEP_ID": "worker_a"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": "worker_a_done",
-          "pool": "default",
-          "pool_slots": 2,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Worker A",
-        "node_id": "worker_a",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
-      },
-      {
-        "agent_type": "executor",
-        "alias": "worker_b",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_executor_pool",
-            "MN_DEMO_SLEEP_MS": "350",
-            "MN_WORKFLOW_STEP_ID": "worker_b"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": "worker_b_done",
-          "pool": "default",
-          "pool_slots": 2,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Worker B",
-        "node_id": "worker_b",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
-      },
-      {
-        "agent_type": "executor",
-        "alias": "worker_c",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_executor_pool",
-            "MN_DEMO_SLEEP_MS": "350",
-            "MN_WORKFLOW_STEP_ID": "worker_c"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": "worker_c_done",
-          "pool": "default",
-          "pool_slots": 2,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Worker C",
-        "node_id": "worker_c",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
-      },
-      {
-        "agent_type": "executor",
-        "alias": "worker_d",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_executor_pool",
-            "MN_DEMO_SLEEP_MS": "350",
-            "MN_WORKFLOW_STEP_ID": "worker_d"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": "worker_d_done",
-          "pool": "default",
-          "pool_slots": 2,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Worker D",
-        "node_id": "worker_d",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
-      },
-      {
-        "agent_type": "executor",
-        "alias": "join",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 5000,
-          "command": [
-            "python3.12",
-            "worker.py"
-          ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_executor_pool",
-            "MN_WORKFLOW_STEP_ID": "join",
-            "MN_DEMO_FINAL_STEP": "1"
-          },
-          "idempotent": true,
-          "max_attempts": 1,
-          "output_message_type": "final_result",
-          "pool": "default",
-          "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 10,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
-        },
-        "display_name": "Join",
-        "node_id": "join",
-        "resources": {
-          "cpu_cores": 0.1,
-          "disk_mb": 4,
-          "memory_mb": 32,
-          "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
-      },
-      {
-        "agent_type": "aggregator",
-        "alias": "result_sink",
-        "config": {
-          "complete_on_message": true,
-          "complete_run": true,
-          "terminal_sink": true
-        },
-        "node_id": "report_sink",
-        "role": "result_sink",
-        "type": "reduce"
-      }
-    ],
-    "schema": "mn.agents.communication_graph/v1"
+    }
   },
   "job_name": "demo-executor-pool",
   "policies": {
@@ -359,83 +46,6 @@
     }
   },
   "runtime": {
-    "bindings": {
-      "join": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "join",
-            "role": "Run this workflow step."
-          }
-        ]
-      },
-      "start": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "start",
-            "role": "Run this workflow step."
-          }
-        ]
-      },
-      "worker_a": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "worker_a",
-            "role": "Run this workflow step."
-          }
-        ]
-      },
-      "worker_b": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "worker_b",
-            "role": "Run this workflow step."
-          }
-        ]
-      },
-      "worker_c": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "worker_c",
-            "role": "Run this workflow step."
-          }
-        ]
-      },
-      "worker_d": {
-        "strategy": "single",
-        "type": "worker",
-        "workers": [
-          {
-            "id": "worker_d",
-            "role": "Run this workflow step."
-          }
-        ]
-      }
-    },
-    "initial_inputs": {
-      "start": [
-        {
-          "records": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "scenario": "demo_executor_pool",
-          "seed": 42
-        }
-      ]
-    },
     "store": {
       "path": "~/.mn/runs/${run_id}",
       "type": "local_run_store"
@@ -459,5 +69,110 @@
       }
     }
   },
-  "mode": "explicit"
+  "mode": "compiled",
+  "workers": {
+    "by_step": {
+      "start": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
+          ],
+          "wasm_capabilities": [],
+          "wasm_config": {
+            "blueprint": "demo_executor_pool"
+          },
+          "stereotype": [
+            "component_worker"
+          ]
+        }
+      },
+      "join": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
+          ],
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit",
+            "artifacts.publish"
+          ],
+          "wasm_config": {
+            "blueprint": "demo_executor_pool",
+            "report": {
+              "type": "runtime_demo_result",
+              "executive_summary": "Run four logical workers through a two-slot executor pool.",
+              "recommended_action": "Inspect the feature-specific result and runtime events.",
+              "confidence": 1.0,
+              "next_steps": [],
+              "source_refs": [
+                "inputs.json",
+                "events.jsonl",
+                "result.json"
+              ]
+            }
+          },
+          "stereotype": [
+            "component_worker"
+          ],
+          "wasm_config_fields": {
+            "inputs": [
+              "inputs",
+              "payload"
+            ],
+            "input_adapter": [
+              "inputs",
+              "adapter"
+            ],
+            "feature": [
+              "demo",
+              "primary_feature"
+            ],
+            "mode": [
+              "mode"
+            ]
+          }
+        }
+      }
+    },
+    "groups": [
+      {
+        "steps": [
+          "worker_a",
+          "worker_b",
+          "worker_c",
+          "worker_d"
+        ],
+        "uses": "mn-motifs.worker_python_host@1",
+        "with": {
+          "stereotype": [
+            "blueprint_host_worker"
+          ],
+          "command": [
+            "python3",
+            "worker.py"
+          ],
+          "upload_path": "worker",
+          "upload_as": "worker",
+          "workdir": "/sandbox/job/worker",
+          "pool": "default",
+          "pool_slots": 2,
+          "environment": {
+            "MN_BLUEPRINT_ID": "demo_executor_pool",
+            "MN_DEMO_SLEEP_MS": "350",
+            "MN_WORKFLOW_STEP_ID": "{{id}}"
+          },
+          "upload_paths": [
+            {
+              "source": "worker",
+              "target": "worker"
+            }
+          ]
+        }
+      }
+    ]
+  }
 }

@@ -3,42 +3,16 @@
   "agents": {
     "edges": [
       {
-        "conditions": {
-          "expr": "${payload.outputs.selected_branch} == \"low_risk\""
-        },
-        "edge_id": "route_to_low_risk",
-        "from_node": "route",
-        "message_type": "route_done",
-        "routing_mode": "first_match",
-        "to_node": "low_risk"
-      },
-      {
-        "conditions": {
-          "expr": "${payload.outputs.selected_branch} == \"high_risk\""
-        },
-        "edge_id": "route_to_high_risk",
-        "from_node": "route",
-        "message_type": "route_done",
-        "routing_mode": "first_match",
-        "to_node": "high_risk"
-      },
-      {
-        "edge_id": "low_risk_to_join",
-        "from_node": "low_risk",
-        "message_type": "low_risk_done",
-        "to_node": "join"
-      },
-      {
-        "edge_id": "high_risk_to_join",
-        "from_node": "high_risk",
-        "message_type": "high_risk_done",
-        "to_node": "join"
-      },
-      {
-        "edge_id": "join_to_report_sink",
+        "edge_id": "join_to_publish_result",
         "from_node": "join",
         "message_type": "final_result",
-        "to_node": "report_sink"
+        "to_node": "publish_result"
+      },
+      {
+        "from_node": "publish_result",
+        "to_node": "report_sink",
+        "message_type": "published",
+        "edge_id": "publish_to_sink"
       }
     ],
     "entrypoints": [
@@ -55,12 +29,13 @@
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 60000,
           "command": [
-            "python3.12",
+            "python3",
             "worker.py"
           ],
           "environment": {
             "MN_BLUEPRINT_ID": "demo_dag_conditional_branch",
-            "MN_WORKFLOW_STEP_ID": "route"
+            "MN_WORKFLOW_STEP_ID": "route",
+            "MN_BLUEPRINT_CONFIG_JSON": ""
           },
           "idempotent": true,
           "max_attempts": 1,
@@ -96,7 +71,7 @@
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 60000,
           "command": [
-            "python3.12",
+            "python3",
             "worker.py"
           ],
           "environment": {
@@ -137,7 +112,7 @@
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 60000,
           "command": [
-            "python3.12",
+            "python3",
             "worker.py"
           ],
           "environment": {
@@ -178,7 +153,7 @@
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 60000,
           "command": [
-            "python3.12",
+            "python3",
             "worker.py"
           ],
           "environment": {
@@ -209,6 +184,60 @@
         },
         "role": "worker",
         "type": "generic"
+      },
+      {
+        "node_id": "publish_result",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
+          ],
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit",
+            "artifacts.publish"
+          ],
+          "wasm_config": {
+            "blueprint": "demo_dag_conditional_branch",
+            "step": "publish_result",
+            "report": {
+              "type": "runtime_demo_result",
+              "executive_summary": "Route one transaction through exactly one risk branch and rejoin.",
+              "recommended_action": "Inspect the feature-specific result and runtime events.",
+              "confidence": 1.0,
+              "next_steps": [],
+              "source_refs": [
+                "inputs.json",
+                "events.jsonl",
+                "result.json"
+              ]
+            },
+            "operation": "publish"
+          },
+          "wasm_config_fields": {
+            "inputs": [
+              "inputs",
+              "payload"
+            ],
+            "input_adapter": [
+              "inputs",
+              "adapter"
+            ],
+            "feature": [
+              "demo",
+              "primary_feature"
+            ],
+            "mode": [
+              "mode"
+            ]
+          },
+          "output_message_type": "published",
+          "stereotype": [
+            "component_worker"
+          ]
+        }
       },
       {
         "agent_type": "aggregator",
@@ -290,6 +319,16 @@
           {
             "id": "route",
             "role": "Run this workflow step."
+          }
+        ]
+      },
+      "publish_result": {
+        "strategy": "single",
+        "type": "worker",
+        "workers": [
+          {
+            "id": "publish_result",
+            "role": "Publish the completed result."
           }
         ]
       }

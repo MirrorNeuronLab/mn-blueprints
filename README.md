@@ -1,11 +1,16 @@
 # MirrorNeuron Runtime Demo Blueprints
 
-Runtime demos use Python 3.12, matching the SDK, native services, and Core HostLocal.
+All 29 demo packages use Rust/WASI components from `mn-motifs`. The SDK links
+the digest-pinned agents at preparation time. Feature-specific stages use the
+runtime they demonstrate, including BEAM, Python 3.12, Docker and OpenShell.
+The shared publisher writes the run result and its evidence through Core.
 
-Twenty-seven focused, deterministic blueprints for learning and testing one MirrorNeuron runtime feature at a time.
+The streaming, service health, checkpoint replay, scatter/gather and tool-call demos use the experimental Python SDK with its Wasm extra. The branch and fallback demos bind their existing steps in `workflow.motifs`. Their package READMEs identify the matching callbacks or graph bindings.
 
 | Blueprint | Category | Primary feature |
 |---|---|---|
+| `demo_air_gapped` | Execution | Offline agent and model bundle |
+| `demo_openshell_code_generation` | Execution | Generate and verify HTML inside OpenShell |
 | `demo_native_beam_agent` | Execution | Native BEAM module agent |
 | `demo_hostlocal_worker` | Execution | HostLocal execution |
 | `demo_docker_worker` | Execution | DockerWorker execution |
@@ -84,24 +89,24 @@ When the production runtime is ready, run the release script from clean
 The script fast-forwards local `main` and `origin/main` in each submodule before
 updating the catalog. If a push fails, resolve the Git error and rerun the script.
 
-## Validate the catalog
+## Verify and run the demos
 
-```bash
-python3 scripts/verify_catalog.py --validate
-python3 scripts/generate_catalog.py --check
+Use the tools installed by `install_dev.sh --use-experimental-sdk`. From this
+checkout, set the paths to the local motif and skill catalogs. Preparing the
+suite checks all demo folders, including the two outside the published index.
+
+```sh
+export PATH="$HOME/.mn/bin:$PATH"
+export MN_MOTIFS_ROOT=/path/to/mn-motifs
+export MN_SDK_PYTHON="$HOME/.mn/venv/bin/python"
+python3 scripts/run_demo_suite.py --skills /path/to/mn-skills
+mn blueprint run ./demo_dag_linear --offline --fake-llm
 ```
 
-## Run the suite
-
-Start the local runtime and Context Engine, then run:
-
-```bash
-mn runtime start
-mn runtime ensure-context-engine
-python3 scripts/run_demo_suite.py
-```
-
-The first Docker/OpenShell/context run may prepare cached dependencies. Warm batch demos target 10 seconds, operational demos target 20 seconds, and no demo requires a GPU or real model. Service, schedule, event-trigger, human-control, and deployment demos document their operator lifecycle in their own README and SPEC files.
+Use each demo’s README for its operator workflow. The context demos use the
+authenticated Context Engine. The human approval demo waits for a decision.
+Docker and OpenShell require prepared worker resources on the execution node.
+The offline Gemma run requires locally supplied model files.
 
 ## Canonical packages
 

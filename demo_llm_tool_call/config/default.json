@@ -65,6 +65,13 @@
     "env": "MN_BLUEPRINT_INPUT_JSON",
     "path": null,
     "payload": {
+      "records": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "scenario": "demo_llm_tool_call",
       "seed": 42
     }

@@ -20,5 +20,6 @@
       "file": "extensions/testing.json",
       "required": false
     }
-  }
+  },
+  "dependencies": "dependencies.json"
 }

@@ -113,7 +113,7 @@
   "metadata": {
     "category": "Execution",
     "customizable_for": "Small deterministic runtime experiments and training demos.",
-    "problem_solved": "Compute and verify a checksum in a minimal Alpine container.",
+    "problem_solved": "Compute and verify a checksum in a slim Python container.",
     "target_users": "MirrorNeuron developers and runtime evaluators."
   },
   "mode": "mock",

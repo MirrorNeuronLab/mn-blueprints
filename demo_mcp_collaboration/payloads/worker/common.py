@@ -2,10 +2,16 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+import sysconfig
 from pathlib import Path
 from typing import Any
 
 from mn_mcp_server_skill import JobExchangeStore
+
+# Core supplies native extensions. The SDK installation supplies pure Python clients.
+sdk_venv = Path(os.environ.get("MN_HOME", Path.home() / ".mn")) / "venv"
+sys.path.append(sysconfig.get_path("purelib", vars={"base": str(sdk_venv)}))
 
 
 def config() -> dict[str, Any]:
@@ -25,7 +31,7 @@ def config() -> dict[str, Any]:
 
 def output_root() -> Path:
     runs_root = os.environ.get("MN_RUNS_ROOT")
-    run_id = os.environ.get("MN_RUN_ID")
+    run_id = os.environ.get("MN_WORKFLOW_RUN_ID") or os.environ.get("MN_RUN_ID")
     if runs_root and run_id:
         root = Path(runs_root).expanduser() / run_id
     elif os.environ.get("MN_JOB_OUTPUT_DIR"):
@@ -42,7 +48,9 @@ def exchange_store() -> JobExchangeStore:
     return JobExchangeStore(
         root / "mcp_exchange.sqlite3",
         allowed_root=root,
-        job_id=os.environ.get("MN_JOB_ID") or os.environ.get("MN_RUN_ID") or "local-job",
+        job_id=os.environ.get("MN_JOB_ID")
+        or os.environ.get("MN_RUN_ID")
+        or "local-job",
         blueprint_id=os.environ.get("MN_BLUEPRINT_ID", "demo_mcp_collaboration"),
         run_id=os.environ.get("MN_RUN_ID"),
         goal_id=str(collaboration["goal_id"]),
@@ -58,4 +66,6 @@ def load_json_file(path: Path, default: Any) -> Any:
 
 def write_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )

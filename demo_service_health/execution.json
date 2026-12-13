@@ -29,7 +29,7 @@
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 30000,
           "command": [
-            "python3.12",
+            "python3",
             "worker.py"
           ],
           "environment": {
@@ -48,7 +48,10 @@
           "timeout_seconds": 30,
           "upload_as": "worker",
           "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "workdir": "/sandbox/job/worker",
+          "motifs": [
+            "mn-motifs.supervised_service@1"
+          ]
         },
         "display_name": "Serve",
         "node_id": "serve",
@@ -62,46 +65,73 @@
         "type": "generic"
       },
       {
-        "agent_type": "executor",
-        "alias": "close",
-        "config": {
-          "agent_beacon_required": false,
-          "beacon_enabled": true,
-          "beacon_interval_ms": 1000,
-          "beacon_missed_action": "fail_attempt",
-          "beacon_timeout_ms": 30000,
-          "command": [
-            "python3.12",
-            "worker.py"
+        "node_id": "close",
+        "role": "worker",
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_component": "wasm/stage-worker.wasm",
+          "motifs": [
+            "mn-motifs.workflow_stage@1"
           ],
-          "environment": {
-            "MN_BLUEPRINT_ID": "demo_service_health",
-            "MN_WORKFLOW_STEP_ID": "close",
-            "MN_DEMO_FINAL_STEP": "1"
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit",
+            "artifacts.publish"
+          ],
+          "wasm_config": {
+            "blueprint": "demo_service_health",
+            "step": "close",
+            "report": {
+              "type": "runtime_demo_result",
+              "executive_summary": "Register and resolve a tiny HTTP health service.",
+              "recommended_action": "Inspect the feature-specific result and runtime events.",
+              "confidence": 1.0,
+              "next_steps": [],
+              "source_refs": [
+                "inputs.json",
+                "events.jsonl",
+                "result.json"
+              ]
+            },
+            "operation": "publish"
           },
-          "idempotent": true,
-          "max_attempts": 1,
+          "wasm_config_fields": {
+            "inputs": [
+              "inputs",
+              "payload"
+            ],
+            "input_adapter": [
+              "inputs",
+              "adapter"
+            ],
+            "feature": [
+              "demo",
+              "primary_feature"
+            ],
+            "mode": [
+              "mode"
+            ]
+          },
           "output_message_type": "final_result",
+          "stereotype": [
+            "component_worker"
+          ],
+          "timeout_seconds": 30,
+          "idempotent": true,
+          "safe_to_retry": true,
           "pool": "default",
           "pool_slots": 1,
-          "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
-          "safe_to_retry": true,
-          "timeout_seconds": 30,
-          "upload_as": "worker",
-          "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "max_attempts": 1,
+          "retry_backoff_ms": 100
         },
         "display_name": "Close",
-        "node_id": "close",
+        "alias": "close",
         "resources": {
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
           "runtime_driver": "host_local"
-        },
-        "role": "worker",
-        "type": "generic"
+        }
       },
       {
         "agent_type": "aggregator",

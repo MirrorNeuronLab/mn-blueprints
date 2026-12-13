@@ -3,65 +3,174 @@
   "dynamic": {
     "enabled": false
   },
-  "edges": [
-    {
-      "accepts": [
-        "done"
-      ],
-      "from": "analyze",
-      "id": "analyze_to_report",
-      "required": true,
-      "to": "report"
-    }
-  ],
-  "entrypoint": "analyze",
+  "entrypoint": "prepare_note",
   "execution": {
     "max_parallel_steps": 1,
     "strategy": "serial"
   },
   "mode": "static_dag",
   "sink": "report",
-  "source": "analyze",
+  "source": "prepare_note",
   "steps": [
     {
-      "action": "call_bundled_model",
-      "control": {
-        "failure_policy": "fail_workflow",
-        "required": true,
-        "retry": {
-          "backoff_seconds": 1,
-          "max_attempts": 1
-        },
-        "timeout_seconds": 180
-      },
-      "emits": [
-        "analysis_ready"
-      ],
-      "goal": "Use the bundled skill and model to analyze the local note.",
-      "id": "analyze",
-      "kind": "task",
-      "label": "Analyze",
-      "run": "analyze"
+      "id": "prepare_note",
+      "label": "Prepare the offline prompt",
+      "kind": "stage",
+      "needs": [],
+      "run": {
+        "definition": "mn_wit_graph",
+        "with": {
+          "fields": {
+            "input": {
+              "$ref": "run_input",
+              "path": []
+            }
+          },
+          "flow": {
+            "type": "agent",
+            "agent_id": "feature_worker"
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
     },
     {
-      "action": "write_local_report",
-      "control": {
-        "failure_policy": "fail_workflow",
-        "required": true,
-        "retry": {
-          "backoff_seconds": 1,
-          "max_attempts": 1
-        },
-        "timeout_seconds": 30
-      },
-      "emits": [
-        "final_result"
+      "id": "analyze",
+      "label": "Analyze the note with the bundled local model",
+      "kind": "stage",
+      "needs": [
+        "prepare_note"
       ],
-      "goal": "Normalize the model response and write standard run artifacts.",
+      "run": {
+        "definition": "mn_wit_graph",
+        "with": {
+          "fields": {
+            "request": {
+              "$ref": "upstream",
+              "step_id": "prepare_note",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "flow": {
+            "type": "agent",
+            "agent_id": "local_analyst"
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      },
+      "control": {
+        "timeout_seconds": 180
+      }
+    },
+    {
+      "id": "format_report",
+      "label": "Format the offline analysis",
+      "kind": "stage",
+      "needs": [
+        "analyze"
+      ],
+      "run": {
+        "definition": "mn_wit_graph",
+        "with": {
+          "fields": {
+            "analysis": {
+              "$ref": "upstream",
+              "step_id": "analyze",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "flow": {
+            "type": "agent",
+            "agent_id": "feature_worker"
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            },
+            "final_artifact": {
+              "$ref": "flow_output",
+              "path": [
+                "final_artifact"
+              ]
+            },
+            "observations": {
+              "$ref": "flow_output",
+              "path": [
+                "observations"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "report",
-      "kind": "task",
-      "label": "Report",
-      "run": "report"
+      "label": "Publish the offline report",
+      "kind": "stage",
+      "needs": [
+        "format_report"
+      ],
+      "run": {
+        "definition": "mn_wit_graph",
+        "with": {
+          "fields": {
+            "result": {
+              "$ref": "upstream",
+              "step_id": "format_report",
+              "path": [
+                "result"
+              ]
+            },
+            "final_artifact": {
+              "$ref": "upstream",
+              "step_id": "format_report",
+              "path": [
+                "final_artifact"
+              ]
+            },
+            "observations": {
+              "$ref": "upstream",
+              "step_id": "format_report",
+              "path": [
+                "observations"
+              ]
+            }
+          },
+          "flow": {
+            "type": "agent",
+            "agent_id": "result_publisher"
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
     }
   ],
   "workflow_id": "demo_air_gapped_v2"

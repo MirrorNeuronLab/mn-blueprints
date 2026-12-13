@@ -1,0 +1,5 @@
+package mirror-neuron:mcp-demo@1.0.0;
+
+world publication {
+    import mirror-neuron:run/artifacts@1.0.0;
+}

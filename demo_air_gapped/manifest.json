@@ -17,5 +17,6 @@
       "file": "extensions/product.json",
       "required": false
     }
-  }
+  },
+  "payload_api": "mn.blueprint.v1"
 }

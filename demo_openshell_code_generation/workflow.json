@@ -2,10 +2,17 @@
   "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/workflow.schema.json",
   "workflow_id": "demo_openshell_code_generation_v1",
   "mode": "static_dag",
-  "entrypoint": "generate",
-  "source": "generate",
+  "entrypoint": "observe_request",
+  "source": "observe_request",
   "sink": "verify",
   "steps": [
+    {
+      "id": "observe_request",
+      "label": "Receive generation request",
+      "kind": "source",
+      "run": "observe_request",
+      "goal": "Record the requested generation task before starting OpenShell."
+    },
     {
       "id": "generate",
       "label": "Generate and validate pizza page",
@@ -46,6 +53,15 @@
     }
   ],
   "edges": [
+    {
+      "id": "request_to_generate",
+      "from": "observe_request",
+      "to": "generate",
+      "required": true,
+      "accepts": [
+        "done"
+      ]
+    },
     {
       "id": "generate_to_verify",
       "from": "generate",

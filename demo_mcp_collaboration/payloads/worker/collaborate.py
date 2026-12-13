@@ -5,14 +5,13 @@ import json
 import os
 import time
 
+from common import config, exchange_store, output_root, write_json
 from mn_mcp_client_skill import (
     discover_mcp_job_servers,
     get_mcp_job_snapshot,
     get_mcp_job_updates,
 )
 from mn_sdk import Client
-
-from common import config, exchange_store, output_root, write_json
 
 
 collaboration = config()["collaboration"]
@@ -31,7 +30,7 @@ while time.monotonic() < deadline and not peer_records:
         service_name=str(collaboration["service_name"]),
         tags=["mcp", "job-collaboration", "demo_mcp_collaboration"],
         goal_id=str(collaboration["goal_id"]),
-        exclude_job_id=store.identity["job_id"],
+        exclude_job_id=store.identity.get("run_id") or store.identity["job_id"],
         bearer_token_env=bearer_token_env,
         timeout_seconds=2,
         max_servers=8,
@@ -48,15 +47,30 @@ while time.monotonic() < deadline and not peer_records:
             include_staged=True,
             limit=100,
         )
-        if snapshot.get("status") == "ok" and updates.get("status") == "ok":
-            peer_records.append(
-                {
-                    "job_id": peer["job_id"],
-                    "goal_id": peer["goal_id"],
-                    "snapshot": snapshot["snapshot"],
-                    "updates": updates["updates"],
-                }
-            )
+        if snapshot.get("status") != "ok" or updates.get("status") != "ok":
+            continue
+        receipt = snapshot["snapshot"].get("identity")
+        if not isinstance(receipt, dict) or receipt != updates["updates"].get(
+            "identity"
+        ):
+            continue
+        peer_job_id = receipt.get("job_id")
+        if (
+            not isinstance(peer_job_id, str)
+            or not peer_job_id
+            or peer_job_id == store.identity["job_id"]
+            or receipt.get("goal_id") != collaboration["goal_id"]
+            or peer["job_id"] not in {peer_job_id, receipt.get("run_id")}
+        ):
+            continue
+        peer_records.append(
+            {
+                "job_id": peer_job_id,
+                "goal_id": receipt["goal_id"],
+                "snapshot": snapshot["snapshot"],
+                "updates": updates["updates"],
+            }
+        )
     if not peer_records:
         time.sleep(poll_interval)
 
@@ -73,8 +87,7 @@ if bool(collaboration.get("require_peer")) and not peer_records:
     )
 
 saw_staged = any(
-    update.get("kind") == "result"
-    and update.get("publication_state") == "staged"
+    update.get("kind") == "result" and update.get("publication_state") == "staged"
     for peer in peer_records
     for update in peer["updates"].get("updates", [])
 )

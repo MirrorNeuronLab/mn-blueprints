@@ -17,13 +17,13 @@ is deterministic, offline, and makes no model or network calls.
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 To keep the original fixed path:
 
 ```bash
-mn blueprint run --folder . --offline --fake-llm \
+mn blueprint run . --offline --fake-llm \
   --set inputs.payload.evidence_gap=false
 ```
 

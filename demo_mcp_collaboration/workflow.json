@@ -5,40 +5,46 @@
   },
   "edges": [
     {
-      "accepts": [
-        "done"
-      ],
+      "accepts": ["done"],
       "from": "start",
       "id": "start_to_serve",
       "required": true,
       "to": "serve"
     },
     {
-      "accepts": [
-        "done"
-      ],
+      "accepts": ["done"],
       "from": "start",
       "id": "start_to_collaborate",
       "required": true,
       "to": "collaborate"
     },
     {
-      "accepts": [
-        "done"
-      ],
+      "accepts": ["done"],
       "from": "serve",
       "id": "serve_to_join",
       "required": true,
       "to": "join"
     },
     {
-      "accepts": [
-        "done"
-      ],
+      "accepts": ["done"],
       "from": "collaborate",
       "id": "collaborate_to_join",
       "required": true,
       "to": "join"
+    },
+    {
+      "id": "join_to_publish_exchange",
+      "from": "join",
+      "to": "publish_exchange",
+      "accepts": ["done"],
+      "required": true
+    },
+    {
+      "id": "exchange_to_publish_result",
+      "from": "publish_exchange",
+      "to": "publish_result",
+      "accepts": ["done"],
+      "required": true
     }
   ],
   "entrypoint": "start",
@@ -47,7 +53,7 @@
     "strategy": "parallel"
   },
   "mode": "static_dag",
-  "sink": "join",
+  "sink": "publish_result",
   "source": "start",
   "steps": [
     {
@@ -61,9 +67,7 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "start_done"
-      ],
+      "emits": ["start_done"],
       "goal": "Run the publish local exchange stage.",
       "id": "start",
       "kind": "task",
@@ -81,9 +85,7 @@
         },
         "timeout_seconds": 30
       },
-      "emits": [
-        "serve_done"
-      ],
+      "emits": ["serve_done"],
       "goal": "Run the serve job mcp stage.",
       "id": "serve",
       "kind": "task",
@@ -101,9 +103,7 @@
         },
         "timeout_seconds": 25
       },
-      "emits": [
-        "collaborate_done"
-      ],
+      "emits": ["collaborate_done"],
       "goal": "Run the read peer exchanges stage.",
       "id": "collaborate",
       "kind": "task",
@@ -121,14 +121,26 @@
         },
         "timeout_seconds": 10
       },
-      "emits": [
-        "join_done"
-      ],
+      "emits": ["join_done"],
       "goal": "Run the finalize evidence stage.",
       "id": "join",
       "kind": "task",
       "label": "Finalize Evidence",
       "run": "join"
+    },
+    {
+      "id": "publish_exchange",
+      "kind": "task",
+      "label": "Publish Exchange Files",
+      "run": "publish_exchange",
+      "goal": "Publish the verified peer exchange and checkpointed SQLite database."
+    },
+    {
+      "id": "publish_result",
+      "label": "Publish result",
+      "kind": "sink",
+      "run": "publish_result",
+      "goal": "Publish the completed evidence and its run artifacts."
     }
   ],
   "workflow_id": "demo_mcp_collaboration_v2"

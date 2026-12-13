@@ -7,11 +7,14 @@ Request and audit approval for a harmless mock action.
 ## Quick test
 
 ```bash
-mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --detached
+mn run human list <run-id>
+mn run human respond <run-id> demo-approval --decision approve
 ```
 
-Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.
+Respond while the request is pending. The default window is 15 seconds.
+A rejected or expired approval fails the gate. A successful report includes
+the receipt returned by the runtime interaction authority.
 
 ## Expected evidence
 

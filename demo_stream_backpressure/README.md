@@ -4,11 +4,13 @@ Demonstrates one MirrorNeuron feature: **Stream backpressure**.
 
 Process a finite burst through a bounded queue and report pressure handling.
 
+The producer frames ten records with `stream_messages`. The consumer uses `stream_processor` and `checkpointed_step` to commit each value before advancing its cursor. Core enforces the three-item queue.
+
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

@@ -2,16 +2,17 @@
 
 Demonstrates one MirrorNeuron feature: **Python SDK compilation**.
 
-Compile and run a decorated two-agent incident workflow. The checked-in
-manifest is a catalog preview; the test below compiles a fresh temporary bundle
-and executes that generated bundle.
+The native SDK compiles `payloads/steps/incident.py` into a step graph.
+The normalizer and summarizer share the incident functions in
+`payloads/worker/incident.py`. A Rust agent publishes the summary. Run this
+package directly or validate and copy it with the helper below.
 
 ## Quick test
 
 ```bash
 python compile_demo.py /tmp/mn-python-sdk-demo
 mn blueprint validate /tmp/mn-python-sdk-demo
-mn blueprint run --folder /tmp/mn-python-sdk-demo --offline --fake-llm
+mn blueprint run /tmp/mn-python-sdk-demo --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

@@ -63,8 +63,19 @@
     "env": "MN_BLUEPRINT_INPUT_JSON",
     "path": null,
     "payload": {
+      "records": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "scenario": "demo_python_sdk_workflow",
-      "seed": 42
+      "seed": 42,
+      "incident": {
+        "service": "checkout",
+        "severity": 2
+      }
     }
   },
   "interfaces": {

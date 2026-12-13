@@ -8,6 +8,16 @@ The OpenShell worker stages a project folder, launches OpenCode, checks the
 generated HTML, and returns its content and hash. The standalone runner exports
 the verified result to `~/Download/demo_openshell_code_generation/index.html`.
 
+## Run on a prepared sandbox
+
+Use a dedicated sandbox with this blueprint’s image and policy on a gateway
+registered with the execution node. On an experimental runtime that expects
+a prepared sandbox name, run from the blueprint directory.
+
+```sh
+python3 ../scripts/run_prepared_demo.py --sandbox <sandbox-name> . --offline
+```
+
 ## Run the demo
 
 Prerequisites: Python 3.12+, Docker, and an existing OpenShell gateway. OpenCode
@@ -50,7 +60,7 @@ model never silently switches to a paid model.
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder .
+mn blueprint run .
 ```
 
 `execution.json` declares OpenShell generation and verification executors that

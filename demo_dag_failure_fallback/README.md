@@ -4,11 +4,13 @@ Demonstrates one MirrorNeuron feature: **Failure-triggered fallback**.
 
 Fail a primary lookup and recover through a fallback step.
 
+The `failure_fallback` binding in `workflow.json` routes a failed primary to recovery and a successful primary directly to the report.
+
 ## Quick test
 
 ```bash
 mn blueprint validate .
-mn blueprint run --folder . --offline --fake-llm
+mn blueprint run . --offline --fake-llm
 ```
 
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.

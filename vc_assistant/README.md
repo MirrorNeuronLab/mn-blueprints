@@ -28,7 +28,7 @@ All 22 workers run Rust WASI commands in Wasmtime. The twelve logical steps, the
 | Charge model and browser calls and review evidence against the job’s knowledge | [review and action receipts](payloads/domain/src/screening/reviews.rs) |
 | Publish dossiers, batch reports and the next watch state | [reports](payloads/domain/src/screening/reports.rs) |
 
-This blueprint uses the native `mn-sdk`. Its eight `skills` come from `mn-skills`. Its three SDK `packages` are `mn_sdk_source_files`, `mn_sdk_workflow_blocks`, and `mn_sdk_workflow_context`. Each entry pins a WIT component by version and SHA-256. The shared entity queue is declared under `motifs`. [Dependencies](dependencies.json)
+This blueprint uses the native `mn-sdk`. Its eight `skills` resolve the version range `>=1.0.0, <2.0.0` from the production GAR release catalog and assemble at run preparation. The SDK verifies GAR checksums automatically; the blueprint does not supply skill SHA-256 values or bundle skill binaries. Its three SDK `packages` are `mn_sdk_source_files`, `mn_sdk_workflow_blocks`, and `mn_sdk_workflow_context`; these payload components retain exact versions and SHA-256 pins. The shared entity queue is declared under `motifs`. [Dependencies](dependencies.json)
 
 The workflow binds the research planner, five collectors, and reconciler to the shared plan, fan-out, and join motif. The research workers link the queue during preparation. The blueprint supplies the research policy, prompts, and artifact contracts. [Workflow](workflow.json)
 

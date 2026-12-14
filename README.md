@@ -78,16 +78,31 @@ Submodule URLs use public HTTPS and development origins may use SSH. Local
 development reads the checked-out folders without fetching or changing their
 revisions.
 
-When the production runtime is ready, run the release script from clean
-`development` checkouts with every updated submodule pin committed:
+When the production runtime is ready, run the release script from a clean
+`development` catalog checkout:
 
 ```bash
 ./scripts/sync-development-to-main.sh --dry-run
 ./scripts/sync-development-to-main.sh
 ```
 
-The script fast-forwards local `main` and `origin/main` in each submodule before
-updating the catalog. If a push fails, resolve the Git error and rerun the script.
+The script fetches the current production `main` into a disposable checkout and
+replays pending public changes onto it. Already cherry-picked changes are a
+successful no-op. Production `index.json`, `.gitmodules`, and root `README.md`
+are preserved; development-only packages and private submodules are excluded.
+Private repositories are never checked out or pushed by this command. Add new
+public catalog entries and change production policy explicitly on `main`.
+
+The dry run changes no source refs or remote branches. Publication uses an
+ordinary fast-forward push and leaves `development` and its submodules intact.
+Conflicts and development merge commits stop before publication for explicit
+review. Commit or stash catalog changes before running either mode.
+
+Run the offline Git integration checks with:
+
+```bash
+python3 -B scripts/test_promote_public_catalog.py
+```
 
 ## Verify and run the demos
 

@@ -39,55 +39,20 @@ The streaming, service health, checkpoint replay, scatter/gather and tool-call d
 | `demo_observability_trace` | Runtime Operations | Run-store observability |
 | `demo_canary_deployment` | Runtime Operations | Canary promotion |
 
-## Blueprint repositories
+## Public production catalog
 
-These product blueprints are maintained in their own public repositories and pinned
-here as Git submodules. `index.json` controls their catalog publication.
-
-| Blueprint | Repository |
-|---|---|
-| `financial_advisor` | [mn-blueprint-financial_advisor](https://github.com/MirrorNeuronLab/mn-blueprint-financial_advisor) |
-| `research_assistant` | [mn-blueprint-research_assistant](https://github.com/MirrorNeuronLab/mn-blueprint-research_assistant) |
-| `microduck_controller` | [mn-blueprint-microduck_controller](https://github.com/MirrorNeuronLab/mn-blueprint-microduck_controller) |
-| `ros_amr_controller` | [mn-blueprint-ros_amr_controller](https://github.com/MirrorNeuronLab/mn-blueprint-ros_amr_controller) |
-
-Clone the catalog with its pinned packages:
+`main` is the anonymous GitHub catalog used by production installations. Every
+indexed package is available without GitHub credentials. Private product
+submodules are excluded from this branch; they remain in the development
+catalog and are distributed through the authenticated hosted catalog when
+released there.
 
 ```bash
-git clone --recurse-submodules https://github.com/MirrorNeuronLab/mn-blueprints.git
+git clone https://github.com/MirrorNeuronLab/mn-blueprints.git
 ```
 
-After pulling an existing checkout, initialize or update the recorded commits:
-
-```bash
-git submodule update --init --recursive
-```
-
-Use `development` for local work in the catalog and each submodule. Create the
-branch from the current commit if it does not exist yet.
-
-The commit-and-push script stages all non-ignored changes and pushes each
-submodule's `development` branch before committing its updated pin in the
-parent repository.
-
-```bash
-./scripts/git-push-all.sh "Describe the changes"
-```
-
-Submodule URLs use public HTTPS and development origins may use SSH. Local
-development reads the checked-out folders without fetching or changing their
-revisions.
-
-When the production runtime is ready, run the release script from clean
-`development` checkouts with every updated submodule pin committed:
-
-```bash
-./scripts/sync-development-to-main.sh --dry-run
-./scripts/sync-development-to-main.sh
-```
-
-The script fast-forwards local `main` and `origin/main` in each submodule before
-updating the catalog. If a push fails, resolve the Git error and rerun the script.
+The development checkout retains its existing submodule workflow. Keep private
+product pins out of production `main` when promoting catalog changes.
 
 ## Verify and run the demos
 

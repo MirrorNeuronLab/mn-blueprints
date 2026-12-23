@@ -2,7 +2,11 @@
 
 Demonstrates one MirrorNeuron feature: **Step retry policy**.
 
-Fail attempt one and succeed on attempt two through the durable ledger.
+Stop partway through a batch, then finish it on the retry without repeating work.
+
+The first attempt processes three of six orders and stops with an error. The step's retry
+policy in `workflow.json` starts a second attempt in a new workspace. It reads the ledger
+in the job's storage and processes only the other three.
 
 ## Quick test
 
@@ -14,6 +18,9 @@ mn blueprint run . --offline --fake-llm
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.
 
 ## Expected evidence
+
+`result.json` lists the orders that each attempt processed. The step fails if an order is
+missing or repeated, or if the workflow did not start exactly one more attempt.
 
 The run finishes with `final_artifact.json` plus the standard run-store lifecycle, error, timeline, and observability artifacts. Inspect `workflow_state` and `events.jsonl` for the feature-specific runtime evidence.
 

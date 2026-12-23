@@ -1,0 +1,5 @@
+{
+  "name": "nightly-report",
+  "workers": 2,
+  "network": "deny"
+}

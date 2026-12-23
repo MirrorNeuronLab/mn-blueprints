@@ -15,7 +15,7 @@
         "role": "worker",
         "type": "generic",
         "config": {
-          "runner_module": "MirrorNeuron.Runner.OpenShell",
+          "runner_module": "MirrorNeuron.Runner.DockerWorker",
           "command": [
             "python3",
             "worker.py"
@@ -24,11 +24,28 @@
             "MN_BLUEPRINT_ID": "demo_openshell_code_generation",
             "MN_WORKFLOW_STEP_ID": "generate"
           },
-          "from": "mirror-neuron/demo-openshell-code-generation:local",
-          "policy": "worker/openshell-policy.yaml",
-          "sandbox_upload_path": "/sandbox/job",
-          "workdir": "/sandbox/job/worker",
-          "reuse_shared_sandbox": true,
+          "docker_worker_image": "openshell_image",
+          "image": "localhost/mirror-neuron/demo-openshell-code-generation:local",
+          "policy": {
+            "filesystem": {
+              "write": [
+                "/sandbox/.cache",
+                "/sandbox/.config",
+                "/sandbox/.local"
+              ]
+            },
+            "network": {
+              "hosts": [
+                {
+                  "host": "opencode.ai",
+                  "port": 443
+                }
+              ]
+            }
+          },
+          "workdir": "/mn/job/worker",
+          "reuse_shared_container": true,
+          "shared_container": true,
           "timeout_seconds": 660,
           "max_attempts": 1,
           "safe_to_retry": false,
@@ -47,15 +64,10 @@
               "source": "skills",
               "target": "skills"
             }
-          ],
-          "artifact_handoff": {
-            "version": "mn.artifact_handoff/v1",
-            "max_files": 16,
-            "max_bytes": 16000000
-          }
+          ]
         },
         "resources": {
-          "runtime_driver": "openshell",
+          "runtime_driver": "docker_worker",
           "cpu_cores": 1,
           "memory_mb": 2048,
           "disk_mb": 512
@@ -69,7 +81,7 @@
         "role": "worker",
         "type": "generic",
         "config": {
-          "runner_module": "MirrorNeuron.Runner.OpenShell",
+          "runner_module": "MirrorNeuron.Runner.DockerWorker",
           "command": [
             "python3",
             "worker.py",
@@ -79,11 +91,16 @@
             "MN_BLUEPRINT_ID": "demo_openshell_code_generation",
             "MN_WORKFLOW_STEP_ID": "verify"
           },
-          "from": "mirror-neuron/demo-openshell-code-generation:local",
-          "policy": "worker/openshell-policy.yaml",
-          "sandbox_upload_path": "/sandbox/job",
-          "workdir": "/sandbox/job/worker",
-          "reuse_shared_sandbox": true,
+          "docker_worker_image": "openshell_image",
+          "image": "localhost/mirror-neuron/demo-openshell-code-generation:local",
+          "policy": {
+            "network": {
+              "hosts": []
+            }
+          },
+          "workdir": "/mn/job/worker",
+          "reuse_shared_container": true,
+          "shared_container": true,
           "timeout_seconds": 60,
           "max_attempts": 1,
           "safe_to_retry": true,
@@ -102,16 +119,10 @@
               "source": "skills",
               "target": "skills"
             }
-          ],
-          "artifact_handoff": {
-            "version": "mn.artifact_handoff/v1",
-            "max_files": 16,
-            "max_bytes": 16000000,
-            "export_outputs": true
-          }
+          ]
         },
         "resources": {
-          "runtime_driver": "openshell",
+          "runtime_driver": "docker_worker",
           "cpu_cores": 1,
           "memory_mb": 2048,
           "disk_mb": 512

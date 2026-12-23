@@ -8,12 +8,17 @@ import subprocess
 import sys
 import time
 
-from common import config, exchange_store, output_root
+from common import config, exchange_store, output_root, write_json
+from mn_mcp_client_skill import (
+    get_mcp_job_snapshot,
+    get_mcp_job_updates,
+    mcp_job_server_config,
+)
 
 
 collaboration = config()["collaboration"]
 store = exchange_store()
-port = int(collaboration["port"])
+port = int(os.environ["MN_PORT_MCP"])
 host = str(collaboration["host"])
 serve_seconds = float(collaboration["serve_seconds"])
 command = [
@@ -62,21 +67,62 @@ if not ready:
     process.wait(timeout=5)
     raise RuntimeError("job MCP server did not become ready")
 
-remaining = max(0.0, started_at + serve_seconds - time.monotonic())
-time.sleep(remaining)
-process.terminate()
+
+def read_back() -> dict:
+    """Read this job's exchange over MCP: its draft first, its final result later."""
+    server = mcp_job_server_config(
+        {
+            "address": host,
+            "port": port,
+            "meta": {"mcp_path": collaboration["mcp_path"]},
+        },
+        timeout_seconds=5,
+    )
+    snapshot = get_mcp_job_snapshot(server, include_staged=True, limit=100)
+    if snapshot.get("status") != "ok":
+        raise RuntimeError(f"could not read the snapshot over MCP: {snapshot}")
+    if snapshot["snapshot"].get("identity") != store.identity:
+        raise RuntimeError("the MCP server returned the exchange of another job")
+    revision, reads, seen = 0, 0, []
+    while time.monotonic() < started_at + serve_seconds:
+        # Each read asks only for revisions that this client has not seen.
+        reply = get_mcp_job_updates(
+            server, after_revision=revision, include_staged=True, limit=100
+        )
+        if reply.get("status") != "ok":
+            raise RuntimeError(f"could not read updates over MCP: {reply}")
+        reads += 1
+        for update in reply["updates"]["updates"]:
+            if update["revision"] <= revision:
+                raise RuntimeError("the MCP server repeated a revision")
+            revision = update["revision"]
+            if update["kind"] == "result":
+                seen.append(update["publication_state"])
+        if "final" in seen:
+            return {"states": seen, "reads": reads, "last_revision": revision}
+        time.sleep(0.2)
+    raise RuntimeError(f"the final result was not published in time; saw {seen}")
+
+
 try:
-    process.wait(timeout=5)
-except subprocess.TimeoutExpired:
-    process.kill()
-    process.wait(timeout=5)
+    readback = read_back()
+    write_json(output_root() / "mcp_readback.json", readback)
+    # Stay registered a little longer, so that a peer job can still discover this one.
+    time.sleep(float(collaboration["linger_seconds"]))
+finally:
+    process.terminate()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
 
 result = {
     "job_id": store.identity["job_id"],
     "goal_id": store.identity.get("goal_id"),
     "mcp_url": f"http://{collaboration['advertise_host']}:{port}{collaboration['mcp_path']}",
     "ready": ready,
-    "served_seconds": serve_seconds,
+    "served_seconds": round(time.monotonic() - started_at, 1),
 }
 print(
     json.dumps(

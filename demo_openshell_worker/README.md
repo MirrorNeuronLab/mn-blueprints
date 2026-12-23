@@ -2,17 +2,7 @@
 
 Demonstrates one MirrorNeuron feature: **OpenShell isolation**.
 
-Validate a small configuration in a deny-network OpenShell sandbox.
-
-## Run on a prepared sandbox
-
-Use a dedicated sandbox with this blueprint’s image and policy on a gateway
-registered with the execution node. On an experimental runtime that expects
-a prepared sandbox name, run from the blueprint directory.
-
-```sh
-python3 ../scripts/run_prepared_demo.py --sandbox <sandbox-name> . --offline
-```
+Validate two small configurations in a deny-network OpenShell sandbox.
 
 ## Quick test
 
@@ -21,9 +11,17 @@ mn blueprint validate .
 mn blueprint run . --offline --fake-llm
 ```
 
+The `run` node uses the Docker runner, which runs the step in an OpenShell sandbox.
+Its `policy` in `execution.json` names no host. The worker accepts a valid configuration,
+rejects an invalid one, and tries what the sandbox must refuse: an HTTPS request, a direct
+socket, and writes to `/usr` and `/etc`. The step fails if any of these succeeds, or if it
+runs as root.
+
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.
 
 ## Expected evidence
+
+`result.json` has the error that each refused action returned.
 
 The run finishes with `final_artifact.json` plus the standard run-store lifecycle, error, timeline, and observability artifacts. Inspect `workflow_state` and `events.jsonl` for the feature-specific runtime evidence.
 

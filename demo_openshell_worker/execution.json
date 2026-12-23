@@ -29,8 +29,8 @@
           "beacon_missed_action": "fail_attempt",
           "beacon_timeout_ms": 60000,
           "command": [
-            "/bin/sh",
-            "openshell_worker.sh"
+            "python3",
+            "worker.py"
           ],
           "environment": {
             "MN_BLUEPRINT_ID": "demo_openshell_worker",
@@ -38,20 +38,25 @@
           },
           "idempotent": true,
           "max_attempts": 1,
-          "from": "mirror-neuron/demo-openshell-worker:local",
+          "docker_worker_image": "openshell_image",
+          "image": "localhost/mirror-neuron/demo-openshell-worker:local",
           "output_message_type": "run_done",
-          "policy": "worker/openshell-policy.yaml",
+          "policy": {
+            "network": {
+              "hosts": []
+            }
+          },
           "pool": "default",
           "pool_slots": 1,
           "retry_backoff_ms": 100,
-          "reuse_shared_sandbox": true,
-          "runner_module": "MirrorNeuron.Runner.OpenShell",
+          "reuse_shared_container": true,
+          "runner_module": "MirrorNeuron.Runner.DockerWorker",
           "safe_to_retry": true,
-          "sandbox_upload_path": "/sandbox/job",
+          "shared_container": true,
           "timeout_seconds": 60,
           "upload_as": "worker",
           "upload_path": "worker",
-          "workdir": "/sandbox/job/worker"
+          "workdir": "/mn/job/worker"
         },
         "display_name": "Run",
         "node_id": "run",
@@ -59,7 +64,7 @@
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
-          "runtime_driver": "openshell"
+          "runtime_driver": "docker_worker"
         },
         "role": "root_coordinator",
         "type": "generic"
@@ -130,7 +135,7 @@
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
-          "runtime_driver": "host_local"
+          "runtime_driver": "native"
         }
       },
       {

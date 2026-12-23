@@ -83,7 +83,7 @@
           "backoff_seconds": 0.1,
           "max_attempts": 1
         },
-        "timeout_seconds": 30
+        "timeout_seconds": 90
       },
       "emits": ["serve_done"],
       "goal": "Run the serve job mcp stage.",
@@ -101,7 +101,7 @@
           "backoff_seconds": 0.1,
           "max_attempts": 1
         },
-        "timeout_seconds": 25
+        "timeout_seconds": 75
       },
       "emits": ["collaborate_done"],
       "goal": "Run the read peer exchanges stage.",

@@ -3,9 +3,33 @@
   "agents": {
     "edges": [
       {
-        "edge_id": "serve_to_close",
+        "edge_id": "start_to_serve",
+        "from_node": "start",
+        "message_type": "start_done",
+        "to_node": "serve"
+      },
+      {
+        "edge_id": "start_to_watch",
+        "from_node": "start",
+        "message_type": "start_done",
+        "to_node": "watch"
+      },
+      {
+        "edge_id": "serve_to_verify",
         "from_node": "serve",
         "message_type": "serve_done",
+        "to_node": "verify"
+      },
+      {
+        "edge_id": "watch_to_verify",
+        "from_node": "watch",
+        "message_type": "watch_done",
+        "to_node": "verify"
+      },
+      {
+        "edge_id": "verify_to_close",
+        "from_node": "verify",
+        "message_type": "verify_done",
         "to_node": "close"
       },
       {
@@ -16,9 +40,50 @@
       }
     ],
     "entrypoints": [
-      "serve"
+      "start"
     ],
     "nodes": [
+      {
+        "agent_type": "executor",
+        "alias": "start",
+        "config": {
+          "agent_beacon_required": false,
+          "beacon_enabled": true,
+          "beacon_interval_ms": 1000,
+          "beacon_missed_action": "fail_attempt",
+          "beacon_timeout_ms": 30000,
+          "command": [
+            "python3",
+            "start.py"
+          ],
+          "environment": {
+            "MN_BLUEPRINT_ID": "demo_service_health",
+            "MN_WORKFLOW_STEP_ID": "start"
+          },
+          "idempotent": true,
+          "max_attempts": 1,
+          "output_message_type": "start_done",
+          "pool": "default",
+          "pool_slots": 1,
+          "retry_backoff_ms": 100,
+          "runner_module": "MirrorNeuron.Runner.Native",
+          "safe_to_retry": true,
+          "timeout_seconds": 15,
+          "upload_as": "worker",
+          "upload_path": "worker",
+          "workdir": "/sandbox/job/worker"
+        },
+        "display_name": "Start",
+        "node_id": "start",
+        "resources": {
+          "cpu_cores": 0.1,
+          "disk_mb": 4,
+          "memory_mb": 32,
+          "runtime_driver": "native"
+        },
+        "role": "root_coordinator",
+        "type": "generic"
+      },
       {
         "agent_type": "executor",
         "alias": "serve",
@@ -34,7 +99,7 @@
           ],
           "environment": {
             "MN_BLUEPRINT_ID": "demo_service_health",
-            "MN_DEMO_SERVICE_SECONDS": "15",
+            "MN_DEMO_SERVICE_SECONDS": "75",
             "MN_WORKFLOW_STEP_ID": "serve"
           },
           "idempotent": true,
@@ -43,9 +108,9 @@
           "pool": "default",
           "pool_slots": 1,
           "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
+          "runner_module": "MirrorNeuron.Runner.Native",
           "safe_to_retry": true,
-          "timeout_seconds": 30,
+          "timeout_seconds": 90,
           "upload_as": "worker",
           "upload_path": "worker",
           "workdir": "/sandbox/job/worker",
@@ -59,9 +124,130 @@
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
-          "runtime_driver": "host_local"
+          "ports": [
+            {
+              "label": "health",
+              "port": "auto",
+              "protocol": "http"
+            }
+          ],
+          "runtime_driver": "native"
         },
-        "role": "root_coordinator",
+        "role": "worker",
+        "type": "generic",
+        "services": [
+          {
+            "address": "127.0.0.1",
+            "checks": [
+              {
+                "address": "127.0.0.1",
+                "expected_status": 200,
+                "failures_before_critical": 1,
+                "interval_ms": 500,
+                "name": "http-health",
+                "path": "/health",
+                "port": "${env.MN_PORT_HEALTH}",
+                "required": true,
+                "timeout_ms": 2000,
+                "type": "http"
+              }
+            ],
+            "id": "${job_id}:demo-health",
+            "name": "demo-health",
+            "origin": "internal",
+            "port": "${env.MN_PORT_HEALTH}",
+            "tags": [
+              "blueprint",
+              "demo_service_health"
+            ]
+          }
+        ]
+      },
+      {
+        "agent_type": "executor",
+        "alias": "watch",
+        "config": {
+          "agent_beacon_required": false,
+          "beacon_enabled": true,
+          "beacon_interval_ms": 1000,
+          "beacon_missed_action": "fail_attempt",
+          "beacon_timeout_ms": 30000,
+          "command": [
+            "python3",
+            "watch.py"
+          ],
+          "environment": {
+            "MN_BLUEPRINT_ID": "demo_service_health",
+            "MN_WORKFLOW_STEP_ID": "watch",
+            "MN_DEMO_WATCH_SECONDS": "60"
+          },
+          "idempotent": true,
+          "max_attempts": 1,
+          "output_message_type": "watch_done",
+          "pool": "default",
+          "pool_slots": 1,
+          "retry_backoff_ms": 100,
+          "runner_module": "MirrorNeuron.Runner.Native",
+          "safe_to_retry": true,
+          "timeout_seconds": 75,
+          "upload_as": "worker",
+          "upload_path": "worker",
+          "workdir": "/sandbox/job/worker",
+          "pass_env": [
+            "MN_HOME",
+            "MN_GRPC_TARGET"
+          ]
+        },
+        "display_name": "Watch The Registry",
+        "node_id": "watch",
+        "resources": {
+          "cpu_cores": 0.1,
+          "disk_mb": 4,
+          "memory_mb": 32,
+          "runtime_driver": "native"
+        },
+        "role": "worker",
+        "type": "generic"
+      },
+      {
+        "agent_type": "executor",
+        "alias": "verify",
+        "config": {
+          "agent_beacon_required": false,
+          "beacon_enabled": true,
+          "beacon_interval_ms": 1000,
+          "beacon_missed_action": "fail_attempt",
+          "beacon_timeout_ms": 30000,
+          "command": [
+            "python3",
+            "verify.py"
+          ],
+          "environment": {
+            "MN_BLUEPRINT_ID": "demo_service_health",
+            "MN_WORKFLOW_STEP_ID": "verify"
+          },
+          "idempotent": true,
+          "max_attempts": 1,
+          "output_message_type": "verify_done",
+          "pool": "default",
+          "pool_slots": 1,
+          "retry_backoff_ms": 100,
+          "runner_module": "MirrorNeuron.Runner.Native",
+          "safe_to_retry": true,
+          "timeout_seconds": 15,
+          "upload_as": "worker",
+          "upload_path": "worker",
+          "workdir": "/sandbox/job/worker"
+        },
+        "display_name": "Verify",
+        "node_id": "verify",
+        "resources": {
+          "cpu_cores": 0.1,
+          "disk_mb": 4,
+          "memory_mb": 32,
+          "runtime_driver": "native"
+        },
+        "role": "worker",
         "type": "generic"
       },
       {
@@ -83,7 +269,7 @@
             "step": "close",
             "report": {
               "type": "runtime_demo_result",
-              "executive_summary": "Register and resolve a tiny HTTP health service.",
+              "executive_summary": "Core reported the service as healthy, unhealthy and healthy again.",
               "recommended_action": "Inspect the feature-specific result and runtime events.",
               "confidence": 1.0,
               "next_steps": [],
@@ -130,7 +316,7 @@
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
-          "runtime_driver": "host_local"
+          "runtime_driver": "native"
         }
       },
       {
@@ -195,6 +381,36 @@
             "role": "Run this workflow step."
           }
         ]
+      },
+      "start": {
+        "strategy": "single",
+        "type": "worker",
+        "workers": [
+          {
+            "id": "start",
+            "role": "Run this workflow step."
+          }
+        ]
+      },
+      "watch": {
+        "strategy": "single",
+        "type": "worker",
+        "workers": [
+          {
+            "id": "watch",
+            "role": "Run this workflow step."
+          }
+        ]
+      },
+      "verify": {
+        "strategy": "single",
+        "type": "worker",
+        "workers": [
+          {
+            "id": "verify",
+            "role": "Run this workflow step."
+          }
+        ]
       }
     },
     "initial_inputs": {
@@ -235,33 +451,6 @@
       }
     }
   },
-  "services": [
-    {
-      "address": "127.0.0.1",
-      "checks": [
-        {
-          "address": "127.0.0.1",
-          "expected_status": 200,
-          "failures_before_critical": 2,
-          "interval_ms": 500,
-          "name": "http-health",
-          "path": "/health",
-          "port": "${config.service.port}",
-          "required": true,
-          "timeout_ms": 500,
-          "type": "http"
-        }
-      ],
-      "id": "demo-health",
-      "name": "demo-health",
-      "origin": "internal",
-      "port": "${config.service.port}",
-      "tags": [
-        "blueprint",
-        "demo_service_health"
-      ]
-    }
-  ],
   "type": "service",
   "mode": "explicit"
 }

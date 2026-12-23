@@ -1,0 +1,14 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/product.schema.json",
+  "category": "Business",
+  "capabilities": ["conversation_result_text:run_summary.md"],
+  "product": {
+    "agent_role": "Co-worker for legal evidence review and investigation.",
+    "problem": "Legal teams need to connect findings across documents and emails while keeping every claim traceable.",
+    "benefit": "Review disputed questions with source-backed support, counterevidence, transaction reconciliation and specific next evidence requests.",
+    "input": "Legal sources, an investigation goal and optional counsel matter intake with issues, exclusions and source-cited transaction records.",
+    "output": "A draft for human review, source inventory, searchable evidence records, and an index of findings.",
+    "how_it_works": "Review and edit the proposed questions in Chat. The co-worker checks each question against supporting and contrary records, explains new leads as it follows them, and delivers a draft with links to the evidence.",
+    "target_users": "Law firms and individuals organizing case records for legal review."
+  }
+}

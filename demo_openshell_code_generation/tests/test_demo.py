@@ -35,7 +35,7 @@ class DemoTests(unittest.TestCase):
                 (request.folder / "index.html").write_bytes(self.html())
                 return SimpleNamespace(as_dict=lambda: {"model": "test", "session_id": "session"})
 
-            with patch.dict(os.environ, {"MN_DEMO_STANDALONE": "1", "MN_JOB_OUTPUT_DIR": str(shared), "MN_BLUEPRINT_CONFIG_JSON": "{}"}), \
+            with patch.dict(os.environ, {"MN_JOB_OUTPUT_DIR": str(shared), "MN_BLUEPRINT_CONFIG_JSON": "{}"}), \
                  patch.object(worker, "run_opencode", side_effect=generate) as coding, \
                  patch("builtins.print"):
                 with patch.object(worker, "ROOT", workspaces[0]), patch.object(sys, "argv", ["worker.py"]):
@@ -72,11 +72,14 @@ class DemoTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "external"):
                 verify_page(page)
 
-    def test_openshell_runner_and_default_model(self):
+    def test_docker_runner_and_default_model(self):
         execution = json.loads((ROOT/"execution.json").read_text())
         config = json.loads((ROOT/"config/default.json").read_text())
         self.assertEqual(execution["agents"]["nodes"][0]["config"]["runner_module"],
-                         "MirrorNeuron.Runner.OpenShell")
+                         "MirrorNeuron.Runner.DockerWorker")
+        hosts = {node["node_id"]: node["config"]["policy"]["network"]["hosts"]
+                 for node in execution["agents"]["nodes"] if "policy" in node.get("config", {})}
+        self.assertEqual(hosts, {"generate": [{"host": "opencode.ai", "port": 443}], "verify": []})
         self.assertEqual(config["opencode"]["model"], "opencode/muse-spark-1.3-contributor-free")
 
     def test_standalone_uploads_worker_and_skill_for_both_clients(self):

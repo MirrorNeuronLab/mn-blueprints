@@ -1,0 +1,476 @@
+/* Matter-specific views on report-template.css. The shared skill owns all
+   shell geometry, typography, controls, colors and evidence Sheet behavior. */
+.report {
+  --ink: var(--report-ink);
+  --muted: var(--report-muted);
+  --line: var(--report-line);
+  --accent: var(--report-accent);
+  --soft: var(--od-muted);
+  --warning: var(--od-warning);
+}
+.report #content {
+  padding: 0;
+  max-width: none;
+  min-width: 0;
+}
+.report .scope {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  margin-bottom: 12px;
+}
+.report .scope details {
+  margin: 0;
+}
+.report .eyebrow {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--report-muted);
+}
+.report .page-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+}
+.report .page-intro h2 {
+  font-size: var(--od-text-heading, 16px);
+  line-height: 1.375;
+  margin: 0 0 4px;
+}
+.report .page-intro > button {
+  margin: 0;
+}
+.report .page-intro p {
+  font-size: 12px;
+}
+.report :is(.grid, .compare-grid, .reading-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.report .reading-grid .card {
+  padding: var(--od-panel-padding);
+}
+.report :is(.reading-summary, .reading-metrics, .overview-counts) {
+  background: transparent;
+  border-color: var(--report-line);
+  box-shadow: none;
+}
+.report .overview-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.report .overview-counts button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 2px 0;
+  min-height: 28px;
+  height: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--report-muted);
+}
+.report :is(.qualification, .warning, .review-alert, .review-notice) {
+  background: var(--od-warning-surface);
+  border: 1px solid var(--report-line);
+  border-left: 2px solid var(--od-warning);
+  border-radius: var(--od-control-radius);
+  padding: 8px 10px;
+  margin: 10px 0;
+  color: var(--od-warning);
+  font-size: 12px;
+}
+.report .review-alert h3 {
+  font-size: 13px;
+}
+.report .flag-item {
+  padding: 10px 0;
+  border-color: var(--report-line);
+}
+.report .flagged-finding {
+  border-left-color: var(--od-warning);
+}
+.report .flagged-finding h3 {
+  font-size: 14px;
+}
+.report .pill {
+  border: 1px solid var(--report-line);
+  border-radius: 4px;
+  background: var(--od-muted);
+  color: var(--report-muted);
+  font-size: 11px;
+}
+.report .danger {
+  background: var(--od-warning-surface);
+}
+.report .reading-stats {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.report .coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.report .coverage-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+.report .coverage-grid span {
+  color: var(--report-muted);
+  font-size: 12px;
+}
+.report .coverage-grid button {
+  font-size: 16px;
+}
+.report .reading-stats button {
+  padding: 10px 12px;
+}
+.report .reading-stats strong {
+  font-size: var(--od-text-heading, 16px);
+}
+.report .record-amounts {
+  gap: 12px;
+  padding: 12px 0;
+  margin-bottom: 10px;
+}
+.report .record-amounts strong {
+  font-size: var(--od-text-heading, 16px);
+  margin: 3px 0;
+}
+.report .record-amounts button {
+  min-height: 28px;
+}
+.report .section-title {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report .section-title h3 {
+  font-size: 13px;
+}
+.report .next-item {
+  margin: 10px 0;
+}
+.report .next-item button {
+  white-space: normal;
+  min-height: 28px;
+  height: auto;
+  max-width: 100%;
+  text-align: left;
+}
+.report .brief-heading .brief-outcome {
+  color: var(--report-ink);
+  font-size: var(--od-text-body, 13px);
+}
+.report .brief-exhibits,
+.report .brief-findings {
+  margin-block: var(--od-panel-padding);
+}
+.report .exhibit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: var(--od-gap);
+}
+.report .exhibit {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--od-gap);
+  margin: 0;
+  padding: var(--od-panel-padding);
+}
+.report .exhibit figcaption {
+  margin: 0;
+}
+.report .exhibit h4,
+.report .brief-issue h4,
+.report .brief-next h3 {
+  margin: 3px 0;
+  font-size: var(--od-text-subheading, 14px);
+  line-height: 1.45;
+}
+.report .exhibit blockquote,
+.report .passage-entry blockquote,
+.report .source-excerpt {
+  margin: 0;
+  padding: 4px 0 4px 12px;
+  border-left: 3px solid var(--od-border-strong);
+  background: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.report .exhibit > div:last-child {
+  margin-top: auto;
+}
+.report .exhibit blockquote {
+  color: var(--report-ink);
+  font: 400 var(--od-text-body, 13px)/1.5 var(--od-font-sans);
+}
+.report .brief-next {
+  padding: var(--od-panel-padding);
+  background: var(--report-surface);
+}
+.report .brief-next details {
+  margin-bottom: 0;
+}
+.report .brief-issue {
+  max-width: 92ch;
+}
+.report .brief-issue h5 {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  color: var(--report-muted);
+}
+.report .brief-followup {
+  margin-block: 10px;
+  padding-block: 8px 0;
+  border-top: 1px solid var(--report-line);
+  overflow-wrap: anywhere;
+}
+.report .brief-followup p strong {
+  margin-right: .4em;
+}
+.report .brief-reader,
+.report .passage-entry {
+  min-width: 0;
+  max-width: 96ch;
+}
+.report .section-jump {
+  max-width: 30em;
+  margin: 12px 0;
+}
+.report .section-jump select {
+  width: 100%;
+}
+.report .markdown :is(h2,h3,h4), .report .brief-issue {
+  scroll-margin-top: 64px;
+}
+.report .passage-entry {
+  border-top: 1px solid var(--report-line);
+  padding: 12px 0;
+}
+.report .passage-entry blockquote {
+  margin-bottom: 8px;
+}
+.report .page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+.report .page-controls span {
+  margin-right: auto;
+  color: var(--report-muted);
+}
+.report .report-paper {
+  padding: 12px;
+  border-radius: var(--od-radius);
+  background: var(--report-surface);
+  box-shadow: none;
+}
+.report .markdown {
+  font: 13px/1.6 var(--od-font-sans);
+}
+.report .markdown h2 {
+  font: 600 16px/24px var(--od-font-sans);
+  margin: 0 0 12px;
+}
+.report .markdown h3 {
+  font-size: 14px;
+  margin: 16px 0 8px;
+}
+.report .markdown h4 {
+  font-size: 13px;
+  margin: 12px 0 6px;
+}
+.report .markdown li {
+  margin: 3px 0;
+}
+.report .markdown code {
+  background: var(--od-muted);
+}
+.report .citation-link {
+  min-height: 24px;
+  padding: 1px 4px;
+  background: var(--od-muted);
+  color: var(--report-ink);
+}
+.report .source-text {
+  background: var(--od-muted);
+  font: 12px/1.6 var(--mono);
+  max-height: none;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.report .source-title {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.report .source-link {
+  white-space: normal;
+  height: auto;
+  overflow-wrap: anywhere;
+  text-align: start;
+  justify-content: start;
+}
+.report .source-excerpt {
+  border-color: var(--od-warning);
+  padding-block: 8px;
+  background: var(--od-warning-surface);
+}
+.report .source-excerpt mark {
+  background: transparent;
+  color: inherit;
+}
+.report .table-wrap :is(td, th) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.report .table-wrap td button {
+  height: auto;
+  white-space: normal;
+}
+.report .document-details dd {
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  .report .document-table table,
+  .report .document-table tbody,
+  .report .document-table tr,
+  .report .document-table td {
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+  .report .document-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .report .document-table tr {
+    border-bottom: 1px solid var(--report-line);
+    padding: 8px 10px;
+  }
+  .report .document-table td {
+    padding: 2px 0;
+    border: 0;
+  }
+}
+.report .graph {
+  background: var(--report-surface);
+  border-color: var(--report-line);
+}
+.report .graph text {
+  fill: var(--report-ink);
+  font-family: inherit;
+}
+.report .graph line {
+  stroke: var(--od-border-strong);
+}
+.report .graph circle {
+  fill: var(--od-muted);
+  stroke: var(--report-muted);
+}
+.report .reading-timeline article {
+  padding: 12px;
+  background: var(--report-surface);
+}
+.report .reading-timeline article::before {
+  top: 18px;
+  background: var(--report-muted);
+}
+.report .timeline {
+  border-color: var(--report-line);
+}
+.report .route-tabs,
+.report .report-tabs {
+  gap: 4px;
+  margin-bottom: 12px;
+  border-color: var(--report-line);
+}
+.report .route-tabs button[aria-pressed="true"],
+.report .report-tabs button[aria-pressed="true"] {
+  background: var(--od-muted);
+  border-color: var(--report-line);
+  color: var(--report-ink);
+}
+.report .document-search {
+  margin-bottom: 12px;
+  gap: 8px;
+}
+.report .document-search label {
+  min-width: 0;
+  flex-basis: 180px;
+}
+.report .toolbar label {
+  min-width: 0;
+  flex-basis: 120px;
+}
+.report :is(.briefing-readiness, .unsaved-reminder) {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: var(--od-muted);
+  border-color: var(--report-line);
+  color: var(--report-ink);
+  font-size: 12px;
+}
+.report #notice {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--od-primary-foreground);
+  background: var(--od-primary);
+}
+.report dialog {
+  font: 13px/1.5 var(--od-font-sans);
+  background: var(--report-surface);
+  color: var(--report-ink);
+  width: min(720px, calc(100vw - 24px));
+  border: 1px solid var(--report-line);
+  border-radius: var(--od-radius);
+  padding: 12px;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+.report dialog::backdrop {
+  background: #02081780;
+}
+.report .dialog-head {
+  position: sticky;
+  top: -12px;
+  padding: 8px 0;
+  z-index: 1;
+  background: var(--report-surface);
+}
+.report .dialog-head h2 {
+  font-size: 14px;
+}
+.report #source-dialog iframe {
+  width: 100%;
+  height: 40dvh;
+  border: 1px solid var(--report-line);
+}
+@media (min-width: 960px) {
+  .report :is(.grid, .compare-grid, .reading-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

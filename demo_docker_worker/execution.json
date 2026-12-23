@@ -119,7 +119,7 @@
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
-          "runtime_driver": "host_local"
+          "runtime_driver": "native"
         }
       },
       {

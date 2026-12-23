@@ -66,8 +66,12 @@ def join() -> dict:
         "role": role,
         "peer_count": int(peer_exchange.get("peer_count") or 0),
         "peer_job_ids": peer_exchange.get("peer_job_ids") or [],
+        "discovered_run_ids": peer_exchange.get("discovered_run_ids") or [],
         "saw_staged_peer_result": bool(peer_exchange.get("saw_staged_peer_result")),
     }
+    readback = json.loads((output_root() / "mcp_readback.json").read_text())
+    if readback["states"] != ["staged", "final"] or readback["reads"] < 2:
+        raise RuntimeError(f"the MCP client missed a published result: {readback}")
     store.publish_status(
         "completed",
         stage="finalize",
@@ -83,6 +87,7 @@ def join() -> dict:
         "mcp_collaboration": final_result,
         "local_exchange": snapshot,
         "local_updates": updates,
+        "mcp_readback": readback,
         "peer_exchange": peer_exchange,
     }
     return result

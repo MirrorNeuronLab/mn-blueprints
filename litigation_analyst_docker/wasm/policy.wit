@@ -1,0 +1,8 @@
+package mirror-neuron:blueprints@1.0.0;
+
+/// The component reconciles signed decimal postings by transaction, currency and ledger after the host verifies source quotations.
+interface ledger-totals {
+    reconcile: func(arguments-json: string) -> result<string, string>;
+}
+
+world blueprint-policy { export ledger-totals; }

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/dependencies.schema.json",
+  "skills": [
+    {
+      "name": "mirrorneuron-graph-analysis-skill",
+      "source": "gar",
+      "type": "pip",
+      "version": ">=1.3.49,<3"
+    },
+    {
+      "name": "mirrorneuron-docs-to-markdown-skill",
+      "source": "gar",
+      "type": "pip",
+      "version": ">=2.0.3.dev5,<3"
+    },
+    {
+      "type": "pip",
+      "source": "gar",
+      "name": "mirrorneuron-temporal-graph-skill",
+      "version": ">=1.3.60,<3"
+    },
+    {
+      "type": "pip",
+      "source": "gar",
+      "name": "mirrorneuron-web-report-skill",
+      "version": ">=1.3.61.dev3,<3"
+    }
+  ],
+  "agents": [],
+  "packages": [
+    {
+      "type": "pip",
+      "source": "gar",
+      "name": "mn-sdk",
+      "version": ">=0.1.5",
+      "extras": [
+        "blueprint-blocks",
+        "context",
+        "job-response",
+        "mcp",
+        "rag",
+        "wasm"
+      ]
+    }
+  ]
+}

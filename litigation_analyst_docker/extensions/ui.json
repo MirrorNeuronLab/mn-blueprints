@@ -1,0 +1,142 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/ui.schema.json",
+  "init_config_review": {
+    "required": false,
+    "fields": []
+  },
+  "setup_guide": {
+    "schema": "otterdesk.setup_guide.v1",
+    "introduction": "Try the public synthetic EMC-2 matter from GitHub to see a draft finding alongside its sources. For your own matter, choose an authorized folder and the question you want the review to answer.",
+    "sample": {
+      "available": true,
+      "title": "EMC-2 investigation sample",
+      "description": "Download and review the pinned public EMC-2 synthetic matter from GitHub. The sample includes a review question.",
+      "expected_output": "A draft with linked source passages, competing explanations and a question for counsel.",
+      "values": {
+        "inputs.payload.input_folder": "",
+        "inputs.payload.goal": "Investigate financially relevant events and competing explanations in the synthetic EMC-2 materials. Cite the evidence and state limitations.",
+        "review.profile": "adaptive"
+      }
+    },
+    "real": {
+      "introduction": "Choose an authorized document folder and the question you want the draft to address.",
+      "values": {
+        "inputs.payload.input_folder": "",
+        "inputs.payload.goal": "",
+        "review.profile": "adaptive"
+      }
+    },
+    "fields": [
+      {
+        "path": "inputs.payload.input_folder",
+        "label": "Legal documents folder",
+        "description": "Choose the folder you are authorized to review. Use Start from sample data for the public synthetic EMC-2 case.",
+        "type": "local_path",
+        "path_kind": "directory",
+        "role": "input",
+        "requiredModes": [
+          "real"
+        ]
+      },
+      {
+        "path": "inputs.payload.goal",
+        "label": "What question should this review help you answer?",
+        "description": "Name the disputed event or decision to support. Include a date range or transaction reference if useful. I will test competing explanations; your question is review direction, not evidence.",
+        "type": "textarea",
+        "requiredModes": [
+          "real"
+        ]
+      },
+      {
+        "path": "inputs.payload.matter_file",
+        "label": "Counsel matter intake",
+        "description": "Optional matter.json for claim or defense elements, exclusions, cited transactions and private privilege-log metadata. Add in Configure before starting.",
+        "type": "local_path",
+        "path_kind": "file",
+        "role": "input",
+        "requiredModes": []
+      },
+      {
+        "path": "review.profile",
+        "label": "Review scope",
+        "description": "Review your questions in Chat before execution. Adaptive review follows new leads for up to three rounds. First pass checks the list once. Standard review also uses the configured relationship extraction.",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Adaptive review",
+            "value": "adaptive"
+          },
+          {
+            "label": "First pass",
+            "value": "first_pass"
+          },
+          {
+            "label": "Standard review",
+            "value": "standard"
+          }
+        ]
+      },
+      {
+        "path": "review.objective",
+        "label": "Review objective",
+        "description": "Choose the work the investigation should prepare for counsel.",
+        "type": "select",
+        "choices": [
+          { "label": "Investigation", "value": "investigation" },
+          { "label": "Discovery", "value": "discovery" },
+          { "label": "Case strategy", "value": "case_strategy" },
+          { "label": "Witness preparation", "value": "witness_preparation" },
+          { "label": "Court preparation", "value": "court_preparation" }
+        ]
+      },
+      {
+        "path": "outputs.folder_path",
+        "label": "Output folder",
+        "description": "An additional copy of the review draft and audit files is saved here.",
+        "type": "local_path",
+        "path_kind": "directory"
+      },
+      {
+        "path": "inputs.payload.review_file",
+        "label": "Previous review decisions",
+        "description": "Carry forward reviewed facts, witness questions and discovery tasks from this matter. Use the review-decisions.json exported by the previous report.",
+        "type": "local_path",
+        "path_kind": "file",
+        "role": "input",
+        "requiredModes": []
+      },
+      {
+        "path": "inputs.payload.supervisor_instructions",
+        "label": "Saved explanation preferences",
+        "type": "textarea",
+        "value_type": "array",
+        "required": false,
+        "default": [],
+        "description": "Managed in Memory. Changes Chat wording only; domain work and approvals keep their existing controls."
+      }
+    ],
+    "prompt_file": "@/payloads/prompts/setup.md",
+    "run_guidance": {
+      "on_start": "I’ll index the selected documents so the draft can link each finding to its sources and show conflicting evidence.",
+      "web_ui_ready": "Open Full report to read the case summary, inspect cited passages and check gaps in the proof chart. Ask follow-up questions in Chat.",
+      "report_ready": "Expand the run summary and read Your next review to see which question needs counsel’s attention.",
+      "output_ready": "Open final_report.md in the output folder and start with the next review question for counsel."
+    }
+  },
+  "starter_questions": [
+    "Can I try the public synthetic EMC-2 case?",
+    "Which documents and review scope do you need?",
+    "What supports this finding, and what contradicts it?"
+  ],
+  "web_ui": {
+    "enabled": true,
+    "kind": "output",
+    "adapter": "static_html",
+    "description": "Optional offline source-linked investigation, published after citation verification.",
+    "registration": {
+      "artifact": "web/index.html",
+      "scope": "run",
+      "writes": "static-html web_ui.json handle in the run output"
+    }
+  }
+}

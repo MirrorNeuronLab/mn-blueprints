@@ -120,7 +120,7 @@
         }
       },
       "run": {
-        "uses": "mn-motifs.worker_python_host@1",
+        "uses": "mn-motifs.worker_python_native@1",
         "with": {
           "environment": {
             "MN_BLUEPRINT_ID": "demo_python_sdk_workflow",
@@ -134,7 +134,7 @@
           "safe_to_retry": true,
           "timeout_seconds": 10,
           "stereotype": [
-            "blueprint_host_worker"
+            "blueprint_native_worker"
           ],
           "command": [
             "python3",

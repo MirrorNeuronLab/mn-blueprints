@@ -2,7 +2,12 @@
 
 Demonstrates one MirrorNeuron feature: **Context Engine role ACLs**.
 
-Prove that a restricted role cannot retrieve private memory.
+Prove that a restricted role cannot retrieve private memory, and loses a record when its
+access is withdrawn.
+
+In the `remember` step the operator stores a public, a private and a draft record. In the
+`run` step the auditor sees the public record and the draft. The operator then removes the
+auditor from the draft, and the auditor's next search and direct read must both miss it.
 
 ## Quick test
 
@@ -14,6 +19,9 @@ mn blueprint run . --offline --fake-llm
 Default inputs are deterministic and require no GPU, external API, downloaded model, or connector account. Use `config/default.json` to select the `json`, `file`, or `env_json` adapter.
 
 ## Expected evidence
+
+`result.json` lists what the auditor could see before and after the withdrawal, and which
+direct reads were refused.
 
 The run finishes with `final_artifact.json` plus the standard run-store lifecycle, error, timeline, and observability artifacts. Inspect `workflow_state` and `events.jsonl` for the feature-specific runtime evidence.
 

@@ -4,8 +4,9 @@
 - Standard: `1.0`
 - Primary runtime feature: cross-job MCP collaboration
 - Scenario: two separately launched jobs share one goal, expose one MCP server
-  each, discover each other through runtime service registration, and exchange
-  job status, knowledge, staged results, and final results.
+  each and discover each other through runtime service registration. Each job
+  reads its own status, knowledge, staged and final results back over MCP. Its
+  sandbox normally can't reach the peer's server.
 - Storage: one bounded job-scoped SQLite exchange per run.
 - Dependencies: the canonical MCP client/server skill source packages are
   blueprint payloads; no MirrorNeuron skill index lookup is required.
@@ -17,12 +18,12 @@
   are also supported.
 - Output: peer snapshots/update journals, the local exchange database, and
   standard run-store artifacts.
-- Runtime budget: 30 seconds after warm setup, no GPU, model, or public network.
-- Port rule: concurrent same-node jobs require distinct configured ports.
+- Runtime budget: 60 seconds after warm setup, no GPU, model, or public network.
+- Port rule: Core reserves a free port for each job (`MN_PORT_MCP`).
 - Authentication: loopback may be unauthenticated; non-loopback use requires a
   bearer token supplied outside manifests and artifacts.
-- Success: both paired runs discover a peer, read at least one staged peer
-  record over MCP, publish a final local result, and complete.
+- Success: both paired runs discover each other, read their staged and final
+  results over MCP with incremental reads, and complete.
 
 ## Blueprint package format
 

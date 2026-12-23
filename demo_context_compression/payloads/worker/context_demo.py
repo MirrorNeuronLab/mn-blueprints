@@ -1,9 +1,8 @@
 """Authenticated Markdown memory demonstrations; no model or token estimates."""
 
 from contextlib import contextmanager
-import json
+import hashlib
 import os
-import uuid
 
 # Core supplies native extensions. The SDK installation supplies pure Python clients.
 import sys
@@ -42,9 +41,11 @@ def clients(context):
             raise RuntimeError(f"Membrane {exc.code().name}: {exc.details()}") from None
 
 
-def run_compression_demo(context):
-    # The historical ID is retained; v2 measures bounded exact evidence admission.
-    budget = 2048
+REQUIRED = "run:fact-0"
+
+
+def store_facts(context):
+    """Store the facts and return a digest of each, for the step that reads them."""
     bodies = {
         f"fact-{i}": f"# goal-1\n\nsource:fact-{i}\n\n"
         + ("Source-qualified runtime evidence remains unknown. " * 30)
@@ -59,28 +60,55 @@ def run_compression_demo(context):
                 event_id=identity,
                 allow=["operator"],
             )
-        compiled = owner.compile_evidence(
-            {
-                "version": "mn.context.evidence.v2",
-                "task": "goal-1 Preserve source-qualified runtime evidence.",
-                "source_mode": "markdown",
-                "lexical_only": True,
-                "record_scope": ["run:" + identity for identity in bodies],
-                "sources": [{"source_id": "run:fact-0", "required": True}],
-                "context_budget_utf8_bytes": budget,
-            }
-        )
-        items = [item for bundle in compiled["bundles"] for item in bundle["items"]]
+    return {
+        "sources": {"run:" + identity: digest(body) for identity, body in bodies.items()},
+        "bytes": sum(len(body.encode()) for body in bodies.values()),
+    }
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def compile_facts(context, stored):
+    """Admit evidence that an earlier step stored, within three byte budgets."""
+    sources = stored["sources"]
+
+    with clients(context) as (owner, _):
+
+        def admit(budget):
+            compiled = owner.compile_evidence(
+                {
+                    "version": "mn.context.evidence.v2",
+                    "task": "goal-1 Preserve source-qualified runtime evidence.",
+                    "source_mode": "markdown",
+                    "lexical_only": True,
+                    "record_scope": list(sources),
+                    "sources": [{"source_id": REQUIRED, "required": True}],
+                    "context_budget_utf8_bytes": budget,
+                }
+            )
+            items = [i for bundle in compiled["bundles"] for i in bundle["items"]]
+            size = sum(len(item["content"].encode()) for item in items)
+            if size > budget:
+                raise AssertionError(f"Admission used {size} bytes of {budget}")
+            return compiled["status"], items, size
+
+        # The required source does not fit, so nothing may be admitted in its place.
+        small_status, small_items, _ = admit(1024)
+        if small_status != "insufficient_budget" or small_items:
+            raise AssertionError("A budget below the required source was not refused")
+
+        budget = 2048
+        status, items, selected_bytes = admit(budget)
         selected = "\n".join(item["content"] for item in items)
-        selected_bytes = sum(len(item["content"].encode()) for item in items)
-        if (
-            not items
-            or not 0 < selected_bytes <= budget
-            or "goal-1" not in selected
-            or "source:fact-0" not in selected
-        ):
+        if "goal-1" not in selected or "source:fact-0" not in selected:
             raise AssertionError("Bounded admission lost its goal or required source")
-        for item in items:
+        _, more_items, more_bytes = admit(2 * budget)
+        if more_bytes <= selected_bytes:
+            raise AssertionError("A larger budget did not admit more evidence")
+
+        for item in items + more_items:
             handle = item["handle"]
             canonical = owner.read_complete(
                 handle["source_id"], revision=handle["record_revision"]
@@ -97,18 +125,28 @@ def run_compression_demo(context):
                 raise AssertionError(
                     "Admitted evidence differs from its exact citation"
                 )
-        for identity, body in bodies.items():
-            if owner.read_complete("run:" + identity)["text"] != body:
+        for identity, expected in sources.items():
+            if digest(owner.read_complete(identity)["text"]) != expected:
                 raise AssertionError("Admission changed the complete stored source")
         return {
             "contract": "mn.context.evidence.v2",
-            "admission_status": compiled["status"],
+            "admission_status": status,
             "budget_bytes": budget,
-            "input_bytes": sum(len(b.encode()) for b in bodies.values()),
+            "input_bytes": stored["bytes"],
             "selected_bytes": selected_bytes,
+            "small_budget_status": small_status,
+            "sources_by_budget": {
+                "1024": 0,
+                str(budget): len({i["handle"]["source_id"] for i in items}),
+                str(2 * budget): len({i["handle"]["source_id"] for i in more_items}),
+            },
             "goal_preserved": True,
             "source_refs_preserved": True,
             "exact_citations": True,
             "complete_sources_preserved": True,
             "generation_calls": 0,
         }
+
+
+def run_compression_demo(context):
+    return compile_facts(context, store_facts(context))

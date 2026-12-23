@@ -10,10 +10,13 @@ RUN set -eu; \
     mkdir -p /sandbox/job /sandbox/.cache/opencode /sandbox/.local/share /sandbox/.config; \
     curl -fsSL https://models.dev/api.json -o /sandbox/.cache/opencode/models.json; \
     chown -R sandbox:sandbox /sandbox; \
+    chmod -R a+rwX /sandbox; \
     opencode --version; \
     python3 --version
 
-ENV XDG_CACHE_HOME=/sandbox/.cache \
+# Use the system Python. The one in /sandbox/.venv is outside what a step may read.
+ENV PATH=/usr/bin:/bin:/usr/local/bin \
+    XDG_CACHE_HOME=/sandbox/.cache \
     XDG_DATA_HOME=/sandbox/.local/share \
     XDG_CONFIG_HOME=/sandbox/.config \
     OPENCODE_DISABLE_MODELS_FETCH=true

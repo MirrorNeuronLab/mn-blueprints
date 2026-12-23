@@ -3,7 +3,7 @@
 - Blueprint id: `demo_openshell_worker`
 - Standard: `1.0`
 - Primary runtime feature: `OpenShell isolation`
-- Scenario: Validate a small configuration in a deny-network OpenShell sandbox.
+- Scenario: Validate two small configurations in a deny-network OpenShell sandbox, and record how it refuses network access and writes outside the workspace.
 - Inputs: deterministic mock object; `json`, `file`, and `env_json` adapters are also supported.
 - Output: compact JSON result and standard local run-store artifacts.
 - Runtime budget: 20 seconds after warm setup, no GPU, and no public network dependency.

@@ -93,14 +93,14 @@ def main():
         stdout = command(client + [
             "sandbox", "exec", "--name", sandbox, "--workdir", "/sandbox/job/worker",
             "--timeout", str(timeout), "--no-tty", "--", "env",
-            "MN_DEMO_STANDALONE=1", "MN_BLUEPRINT_CONFIG_JSON=" + json.dumps(config), "python3", "worker.py",
+            "MN_BLUEPRINT_CONFIG_JSON=" + json.dumps(config), "python3", "worker.py",
         ], capture=True, timeout=timeout + 30)
         # Match the blueprint's second stage: independently read and verify the
         # persisted artifact in the same sandbox without another model call.
         stdout = command(client + [
             "sandbox", "exec", "--name", sandbox, "--workdir", "/sandbox/job/worker",
             "--timeout", "60", "--no-tty", "--", "env",
-            "MN_DEMO_STANDALONE=1", "MN_BLUEPRINT_CONFIG_JSON=" + json.dumps(config), "python3", "worker.py", "--verify-only",
+            "MN_BLUEPRINT_CONFIG_JSON=" + json.dumps(config), "python3", "worker.py", "--verify-only",
         ], capture=True, timeout=90)
         envelope = json.loads(stdout.strip())
         page = export_result(envelope, args.output.resolve())

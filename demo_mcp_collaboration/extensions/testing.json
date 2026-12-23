@@ -3,6 +3,6 @@
   "quick_test": {
     "command": "mn blueprint run . --offline --fake-llm --detached",
     "enabled": true,
-    "expected_seconds_warm": 15
+    "expected_seconds_warm": 30
   }
 }

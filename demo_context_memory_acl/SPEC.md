@@ -3,7 +3,7 @@
 - Blueprint id: `demo_context_memory_acl`
 - Standard: `1.0`
 - Primary runtime feature: `Context Engine role ACLs`
-- Scenario: Prove that a restricted role cannot retrieve private memory.
+- Scenario: Prove that a restricted role cannot retrieve private memory, nor a record whose access was withdrawn during the run.
 - Inputs: deterministic mock object; `json`, `file`, and `env_json` adapters are also supported.
 - Output: compact JSON result and standard local run-store artifacts.
 - Runtime budget: 20 seconds after warm setup, no GPU, and no public network dependency.

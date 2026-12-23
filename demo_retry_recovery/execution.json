@@ -116,21 +116,21 @@
         }
       },
       "run": {
-        "uses": "mn-motifs.worker_python_host@1",
+        "uses": "mn-motifs.worker_python_native@1",
         "with": {
           "environment": {
             "MN_BLUEPRINT_ID": "demo_retry_recovery",
             "MN_WORKFLOW_STEP_ID": "run"
           },
           "idempotent": true,
-          "max_attempts": 2,
+          "max_attempts": 1,
           "pool": "default",
           "pool_slots": 1,
           "retry_backoff_ms": 100,
           "safe_to_retry": true,
           "timeout_seconds": 10,
           "stereotype": [
-            "blueprint_host_worker"
+            "blueprint_native_worker"
           ],
           "command": [
             "python3",

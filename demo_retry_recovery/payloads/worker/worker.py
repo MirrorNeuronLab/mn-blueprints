@@ -1,45 +1,58 @@
-"""Exercise the retry recovery feature on the execution host."""
+"""Stop partway through a batch, then finish it on the retry without repeating work."""
 
 import json
 import os
-import hashlib
 from pathlib import Path
+
+ORDERS = [("A-1", 120), ("A-2", 75), ("A-3", 310), ("A-4", 42), ("A-5", 98), ("A-6", 205)]
+STOP_BEFORE = "A-4"
 
 
 def main():
-    demo = os.environ["MN_BLUEPRINT_ID"]
-    step = os.environ["MN_WORKFLOW_STEP_ID"]
-    result = {"demo": demo, "step": step}
-    events = []
+    attempt = int(os.environ.get("MN_WORKFLOW_ATTEMPT") or 1)
+    # The workspace belongs to one attempt. The job's storage survives the retry.
+    ledger = Path(os.environ["MN_JOB_OUTPUT_DIR"]) / "processed_orders.jsonl"
+    leftover = Path("attempt.txt")
+    clean_workspace = not leftover.exists()
+    leftover.write_text(str(attempt))
 
-    def retry_marker() -> Path:
-        key = f"{demo}:{step}:{os.environ['MN_RUN_ID']}"
-        digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:20]
-        return Path("/tmp") / f"mn-blueprint-retry-{digest}.marker"
+    done = [json.loads(line) for line in ledger.read_text().splitlines()] if ledger.exists() else []
+    finished = {entry["order"] for entry in done}
+    first_try = not done
+    with ledger.open("a", encoding="utf-8") as log:
+        for order, amount in ORDERS:
+            if order in finished:
+                continue
+            if first_try and order == STOP_BEFORE:
+                raise SystemExit("simulated transport error")
+            entry = {"order": order, "amount": amount, "attempt": attempt}
+            log.write(json.dumps(entry) + "\n")
+            log.flush()
+            done.append(entry)
 
-    marker = retry_marker()
-    if not marker.exists():
-        marker.write_text("retry requested\n", encoding="utf-8")
-        result["retry_attempts"] = 1
-        print(
-            json.dumps(
-                {
-                    "events": events,
-                    "next_state": result,
-                    "retry_reason": "simulated transport error",
-                },
-                sort_keys=True,
-            )
-        )
-        raise SystemExit(23)
-    marker.unlink(missing_ok=True)
-    result["retry_attempts"] = 2
-    events.append(
+    orders = [entry["order"] for entry in done]
+    if orders != [order for order, _ in ORDERS]:
+        raise AssertionError(f"Orders were lost or repeated: {orders}")
+    attempts = sorted({entry["attempt"] for entry in done})
+    if attempts != [1, 2]:
+        raise AssertionError(f"The workflow did not retry the step once: {attempts}")
+    result = {
+        "demo": os.environ["MN_BLUEPRINT_ID"],
+        "step": os.environ["MN_WORKFLOW_STEP_ID"],
+        "retry_attempts": attempt,
+        "orders_by_attempt": {
+            str(number): [e["order"] for e in done if e["attempt"] == number]
+            for number in attempts
+        },
+        "total": sum(entry["amount"] for entry in done),
+        "clean_workspace": clean_workspace,
+    }
+    events = [
         {
             "type": "workflow_step_retry_recovered",
-            "payload": {"attempts": 2, "reason": "simulated transport error"},
+            "payload": {"attempts": attempt, "reason": "simulated transport error"},
         }
-    )
+    ]
     print(
         json.dumps(
             {

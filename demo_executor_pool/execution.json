@@ -146,10 +146,10 @@
           "worker_c",
           "worker_d"
         ],
-        "uses": "mn-motifs.worker_python_host@1",
+        "uses": "mn-motifs.worker_python_native@1",
         "with": {
           "stereotype": [
-            "blueprint_host_worker"
+            "blueprint_native_worker"
           ],
           "command": [
             "python3",

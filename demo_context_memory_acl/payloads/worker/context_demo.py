@@ -42,45 +42,86 @@ def clients(context):
             raise RuntimeError(f"Membrane {exc.code().name}: {exc.details()}") from None
 
 
-def run_acl_demo(context):
-    private = "PRIVATE_APPROVAL_" + uuid.uuid4().hex
+def store_records(context):
+    """The operator stores one public, one private and one shared draft record."""
+    records = {
+        "shared": ("# shared\n\nPublic observation.", ["operator", "auditor"]),
+        "private": ("# shared\n\nPRIVATE_APPROVAL_" + uuid.uuid4().hex, ["operator"]),
+        "draft": ("# shared\n\nDraft observation.", ["operator", "auditor"]),
+    }
+    with clients(context) as (owner, _):
+        return {
+            "revisions": {
+                identity: owner.ingest_text(
+                    text,
+                    record_id=identity,
+                    namespace="run",
+                    event_id=identity,
+                    allow=allow,
+                )["revision"]
+                for identity, (text, allow) in records.items()
+            }
+        }
+
+
+def audit_records(context, stored):
+    """The auditor reads what an earlier step stored, before and after a withdrawal."""
     with clients(context) as (owner, auditor):
+
+        def visible():
+            result = auditor.recall("shared")
+            return result, sorted(r["handle"]["source_id"] for r in result["records"])
+
+        def denied(source_id, **options):
+            try:
+                auditor.read(source_id, **options)
+            except grpc.RpcError as exc:
+                if exc.code() not in {
+                    grpc.StatusCode.NOT_FOUND,
+                    grpc.StatusCode.PERMISSION_DENIED,
+                }:
+                    raise
+                return True
+            return False
+
+        private = owner.read_complete("run:private")["text"].split()[-1]
+        if not private.startswith("PRIVATE_APPROVAL_"):
+            raise AssertionError("Restricted record was not stored")
+        _, before = visible()
+        if before != ["run:draft", "run:shared"]:
+            raise AssertionError(f"The auditor should see both shared records: {before}")
+
+        # Removing the auditor from the record takes effect for its next read.
+        draft = owner.read_complete("run:draft")["text"]
         owner.ingest_text(
-            "# shared\n\nPublic observation.",
-            record_id="shared",
+            draft,
+            record_id="draft",
             namespace="run",
-            event_id="shared",
-            allow=["operator", "auditor"],
-        )
-        owner.ingest_text(
-            "# shared\n\n" + private,
-            record_id="private",
-            namespace="run",
-            event_id="private",
+            event_id="withdraw-draft",
+            expected_version=stored["revisions"]["draft"],
             allow=["operator"],
         )
-        if private not in owner.read_complete("run:private")["text"]:
-            raise AssertionError("Restricted record was not stored")
-        result = auditor.recall("shared")
-        ids = [r["handle"]["source_id"] for r in result["records"]]
+        result, ids = visible()
         if "run:shared" not in ids:
             raise AssertionError("ACL check has no positive public visibility")
         if "run:private" in ids or private in json.dumps(result):
             raise AssertionError("Private record leaked in retrieval or witness")
-        try:
-            auditor.read("run:private")
-        except grpc.RpcError as exc:
-            if exc.code() not in {
-                grpc.StatusCode.NOT_FOUND,
-                grpc.StatusCode.PERMISSION_DENIED,
-            }:
-                raise
-        else:
+        if "run:draft" in ids or not denied("run:draft"):
+            raise AssertionError("The auditor can still read the withdrawn record")
+        if not denied("run:private"):
             raise AssertionError("Private direct read was allowed")
+        if owner.read_complete("run:draft")["text"] != draft:
+            raise AssertionError("Withdrawing access changed the operator's record")
         return {
+            "auditor_visible_before": before,
             "auditor_visible_ids": ids,
+            "withdrawn_read_denied": True,
             "private_hidden": True,
             "private_read_denied": True,
             "public_visible": True,
             "contract": "mn.context.text.v1",
         }
+
+
+def run_acl_demo(context):
+    return audit_records(context, store_records(context))

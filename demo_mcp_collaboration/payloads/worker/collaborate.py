@@ -16,15 +16,20 @@ from mn_sdk import Client
 
 collaboration = config()["collaboration"]
 store = exchange_store()
-deadline = time.monotonic() + float(collaboration["discover_seconds"])
+require_peer = bool(collaboration.get("require_peer"))
+# Core lists a new service as passing only after its next health check.
+deadline = time.monotonic() + float(
+    collaboration["peer_wait_seconds" if require_peer else "discover_seconds"]
+)
 poll_interval = max(float(collaboration["poll_interval_seconds"]), 0.05)
 token_env = str(collaboration.get("bearer_token_env") or "")
 bearer_token_env = token_env if token_env and os.environ.get(token_env) else None
 peer_records: list[dict] = []
+discovered: set[str] = set()
 last_discovery: dict = {"status": "ok", "servers": [], "warnings": []}
 runtime_client = Client(timeout=2)
 
-while time.monotonic() < deadline and not peer_records:
+while time.monotonic() < deadline and not discovered:
     last_discovery = discover_mcp_job_servers(
         runtime_client=runtime_client,
         service_name=str(collaboration["service_name"]),
@@ -36,6 +41,9 @@ while time.monotonic() < deadline and not peer_records:
         max_servers=8,
     )
     for peer in last_discovery.get("servers") or []:
+        discovered.add(peer["job_id"])
+        # A sandbox normally keeps this step away from another job's port. Read the
+        # peer only where the node's network lets the step reach it.
         snapshot = get_mcp_job_snapshot(
             peer["config"],
             include_staged=True,
@@ -71,14 +79,14 @@ while time.monotonic() < deadline and not peer_records:
                 "updates": updates["updates"],
             }
         )
-    if not peer_records:
+    if not discovered:
         time.sleep(poll_interval)
 
-if bool(collaboration.get("require_peer")) and not peer_records:
+if require_peer and not discovered:
     store.publish_status(
         "failed",
         stage="collaboration",
-        summary="No peer MCP service became available before the deadline.",
+        summary="No peer job was registered before the deadline.",
         publication_state="final",
         idempotency_key="peer-required-failed-v1",
     )
@@ -98,6 +106,7 @@ exchange = {
     "goal_id": collaboration["goal_id"],
     "peer_count": len(peer_records),
     "peer_job_ids": peer_job_ids,
+    "discovered_run_ids": sorted(discovered),
     "saw_staged_peer_result": saw_staged,
     "peers": peer_records,
     "discovery_warnings": last_discovery.get("warnings") or [],
@@ -120,7 +129,7 @@ store.publish_status(
     "collaborated",
     stage="collaboration",
     progress=0.9,
-    summary=f"Read {len(peer_records)} peer MCP exchange(s).",
+    summary=f"Discovered {len(discovered)} peer job(s).",
     metadata={"peer_job_ids": peer_job_ids},
     publication_state="final",
     idempotency_key="collaboration-status-v1",
@@ -135,6 +144,7 @@ print(
                     "payload": {
                         "peer_count": len(peer_records),
                         "peer_job_ids": peer_job_ids,
+                        "discovered_run_ids": sorted(discovered),
                     },
                 },
                 {

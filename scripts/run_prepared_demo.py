@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a sandbox demo on a dedicated container or OpenShell sandbox prepared on the execution node."""
+"""Run a Docker demo on a dedicated container prepared on the execution node."""
 
 import argparse
 import json
@@ -62,7 +62,6 @@ def main():
         help="Prepare and register a dedicated DockerWorker through the SDK",
     )
     resource.add_argument("--container", help="Prepared DockerWorker container name")
-    resource.add_argument("--sandbox", help="Prepared OpenShell sandbox name")
     parser.add_argument("package", type=Path)
     parser.add_argument(
         "run_options",
@@ -71,8 +70,6 @@ def main():
     )
     args = parser.parse_args()
     package = args.package.resolve()
-    runner = "OpenShell" if args.sandbox else "DockerWorker"
-    key = "sandbox_name" if args.sandbox else "docker_worker_container_name"
     with TemporaryDirectory(prefix="mn-sandbox-demo-") as temp:
         target = Path(temp) / package.name
         shutil.copytree(
@@ -86,17 +83,17 @@ def main():
             n["config"]
             for n in source.get("agents", {}).get("nodes", [])
             if n.get("config", {}).get("runner_module")
-            == "MirrorNeuron.Runner." + runner
+            == "MirrorNeuron.Runner.DockerWorker"
         ]
         if not nodes:
-            parser.error(f"{package.name} has no {runner} nodes")
+            parser.error(f"{package.name} has no DockerWorker nodes")
         options = list(args.run_options)
         if options[:1] == ["--"]:
             options = options[1:]
 
         def launch(resource_name):
             for node in nodes:
-                node[key] = resource_name
+                node["docker_worker_container_name"] = resource_name
             execution.write_text(json.dumps(source, indent=2) + "\n")
             subprocess.run(["mn", "blueprint", "run", target, *options], check=True)
 
@@ -110,7 +107,7 @@ def main():
             with managed_docker_worker(package, job_id) as name:
                 launch(name)
         else:
-            launch(args.container or args.sandbox)
+            launch(args.container)
 
 
 if __name__ == "__main__":

@@ -117,7 +117,7 @@
         }
       },
       "run": {
-        "uses": "mn-motifs.worker_python_host@1",
+        "uses": "mn-motifs.worker_python_native@1",
         "with": {
           "environment": {
             "MN_BLUEPRINT_ID": "demo_context_compression",
@@ -125,6 +125,13 @@
           },
           "idempotent": true,
           "max_attempts": 1,
+          "policy": {
+            "network": {
+              "services": [
+                "context"
+              ]
+            }
+          },
           "pass_env": [
             "MN_CONTEXT_ADDR",
             "MN_CONTEXT_AUTH_TOKEN",
@@ -138,7 +145,53 @@
           "safe_to_retry": true,
           "timeout_seconds": 10,
           "stereotype": [
-            "blueprint_host_worker"
+            "blueprint_native_worker"
+          ],
+          "command": [
+            "python3",
+            "worker.py"
+          ],
+          "upload_path": "worker",
+          "upload_as": "worker",
+          "workdir": "/sandbox/job/worker",
+          "upload_paths": [
+            {
+              "source": "worker",
+              "target": "worker"
+            }
+          ]
+        }
+      },
+      "remember": {
+        "uses": "mn-motifs.worker_python_native@1",
+        "with": {
+          "environment": {
+            "MN_BLUEPRINT_ID": "demo_context_compression",
+            "MN_WORKFLOW_STEP_ID": "remember"
+          },
+          "idempotent": true,
+          "max_attempts": 1,
+          "policy": {
+            "network": {
+              "services": [
+                "context"
+              ]
+            }
+          },
+          "pass_env": [
+            "MN_CONTEXT_ADDR",
+            "MN_CONTEXT_AUTH_TOKEN",
+            "MN_JOB_ID",
+            "MN_RUN_ID",
+            "MN_HOME"
+          ],
+          "pool": "default",
+          "pool_slots": 1,
+          "retry_backoff_ms": 100,
+          "safe_to_retry": true,
+          "timeout_seconds": 10,
+          "stereotype": [
+            "blueprint_native_worker"
           ],
           "command": [
             "python3",

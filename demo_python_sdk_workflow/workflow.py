@@ -5,15 +5,13 @@ from payloads.worker.incident import normalize, summarize
 
 
 class IncidentAgents:
-    @agent.defn(name="normalize", type="map", runner="host_local", timeout_seconds=10)
+    @agent.defn(name="normalize", type="map", runner="native", timeout_seconds=10)
     def normalize(self, incident=None):
         return normalize(
             incident if incident is not None else {"service": "checkout", "severity": 2}
         )
 
-    @agent.defn(
-        name="summarize", type="reduce", runner="host_local", timeout_seconds=10
-    )
+    @agent.defn(name="summarize", type="reduce", runner="native", timeout_seconds=10)
     def summarize(self, incident=None):
         return summarize(
             incident

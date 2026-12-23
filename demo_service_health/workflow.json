@@ -8,20 +8,56 @@
       "accepts": [
         "done"
       ],
+      "from": "start",
+      "id": "start_to_serve",
+      "required": true,
+      "to": "serve"
+    },
+    {
+      "accepts": [
+        "done"
+      ],
+      "from": "start",
+      "id": "start_to_watch",
+      "required": true,
+      "to": "watch"
+    },
+    {
+      "accepts": [
+        "done"
+      ],
       "from": "serve",
-      "id": "serve_to_close",
+      "id": "serve_to_verify",
+      "required": true,
+      "to": "verify"
+    },
+    {
+      "accepts": [
+        "done"
+      ],
+      "from": "watch",
+      "id": "watch_to_verify",
+      "required": true,
+      "to": "verify"
+    },
+    {
+      "accepts": [
+        "done"
+      ],
+      "from": "verify",
+      "id": "verify_to_close",
       "required": true,
       "to": "close"
     }
   ],
-  "entrypoint": "serve",
+  "entrypoint": "start",
   "execution": {
     "max_parallel_steps": 4,
-    "strategy": "serial"
+    "strategy": "parallel"
   },
   "mode": "static_dag",
   "sink": "close",
-  "source": "serve",
+  "source": "start",
   "steps": [
     {
       "action": "run_worker",
@@ -32,16 +68,76 @@
           "backoff_seconds": 0.1,
           "max_attempts": 1
         },
-        "timeout_seconds": 30
+        "timeout_seconds": 15
+      },
+      "emits": [
+        "start_done"
+      ],
+      "goal": "Fix the health answers that the service will give.",
+      "id": "start",
+      "kind": "task",
+      "label": "Start",
+      "run": "start"
+    },
+    {
+      "action": "run_worker",
+      "control": {
+        "failure_policy": "fail_workflow",
+        "required": true,
+        "retry": {
+          "backoff_seconds": 0.1,
+          "max_attempts": 1
+        },
+        "timeout_seconds": 90
       },
       "emits": [
         "serve_done"
       ],
-      "goal": "Run the serve stage.",
+      "goal": "Serve a health endpoint that fails once.",
       "id": "serve",
       "kind": "task",
       "label": "Serve",
       "run": "serve"
+    },
+    {
+      "action": "run_worker",
+      "control": {
+        "failure_policy": "fail_workflow",
+        "required": true,
+        "retry": {
+          "backoff_seconds": 0.1,
+          "max_attempts": 1
+        },
+        "timeout_seconds": 75
+      },
+      "emits": [
+        "watch_done"
+      ],
+      "goal": "Follow the service's health in Core's registry.",
+      "id": "watch",
+      "kind": "task",
+      "label": "Watch The Registry",
+      "run": "watch"
+    },
+    {
+      "action": "run_worker",
+      "control": {
+        "failure_policy": "fail_workflow",
+        "required": true,
+        "retry": {
+          "backoff_seconds": 0.1,
+          "max_attempts": 1
+        },
+        "timeout_seconds": 15
+      },
+      "emits": [
+        "verify_done"
+      ],
+      "goal": "Compare the service's answers with the registry.",
+      "id": "verify",
+      "kind": "task",
+      "label": "Verify",
+      "run": "verify"
     },
     {
       "action": "run_worker",

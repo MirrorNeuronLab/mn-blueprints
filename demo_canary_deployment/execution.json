@@ -43,7 +43,7 @@
           "pool": "default",
           "pool_slots": 1,
           "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.HostLocal",
+          "runner_module": "MirrorNeuron.Runner.Native",
           "safe_to_retry": true,
           "timeout_seconds": 30,
           "upload_as": "worker",
@@ -56,7 +56,7 @@
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
-          "runtime_driver": "host_local"
+          "runtime_driver": "native"
         },
         "role": "root_coordinator",
         "type": "generic"
@@ -127,7 +127,7 @@
           "cpu_cores": 0.1,
           "disk_mb": 4,
           "memory_mb": 32,
-          "runtime_driver": "host_local"
+          "runtime_driver": "native"
         }
       },
       {

@@ -3,7 +3,7 @@
 - Blueprint id: `demo_context_compression`
 - Standard: `1.0`
 - Primary runtime feature: `CompileEvidence v2 bounded admission`
-- Scenario: Admit exact Markdown evidence within a UTF-8 byte budget while preserving the goal, required source references and complete stored originals.
+- Scenario: Admit exact Markdown evidence within a UTF-8 byte budget while preserving the goal, required source references and complete stored originals. One step stores the evidence and another compiles it; a budget below the required source is refused.
 - Inputs: deterministic mock object; `json`, `file`, and `env_json` adapters are also supported.
 - Output: compact JSON result and standard local run-store artifacts.
 - Runtime budget: 20 seconds after warm setup, no GPU, and no public network dependency.

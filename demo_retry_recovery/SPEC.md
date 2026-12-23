@@ -3,7 +3,7 @@
 - Blueprint id: `demo_retry_recovery`
 - Standard: `1.0`
 - Primary runtime feature: `Step retry policy`
-- Scenario: Fail attempt one and succeed on attempt two through the durable ledger.
+- Scenario: Stop partway through a batch on attempt one. Attempt two, started by the workflow's retry policy, finishes it from the ledger in the job's storage without repeating an order.
 - Inputs: deterministic mock object; `json`, `file`, and `env_json` adapters are also supported.
 - Output: compact JSON result and standard local run-store artifacts.
 - Runtime budget: 20 seconds after warm setup, no GPU, and no public network dependency.

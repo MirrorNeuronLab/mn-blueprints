@@ -11,7 +11,7 @@ def main():
     payload = fields.get("input", fields)
     incident = payload.get("incident", {"service": "checkout", "severity": 2})
     result = {
-        "runner": "host_local",
+        "runner": "native",
         "incident": {
             "service": str(incident["service"]).strip().lower(),
             "severity": int(incident["severity"]),

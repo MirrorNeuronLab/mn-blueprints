@@ -85,9 +85,10 @@ def read_back() -> dict:
         raise RuntimeError("the MCP server returned the exchange of another job")
     revision, reads, seen = 0, 0, []
     while time.monotonic() < started_at + serve_seconds:
-        # Each read asks only for revisions that this client has not seen.
+        # Each read asks for the next revision, so the reads are incremental even when
+        # the final result was published before the first one.
         reply = get_mcp_job_updates(
-            server, after_revision=revision, include_staged=True, limit=100
+            server, after_revision=revision, include_staged=True, limit=1
         )
         if reply.get("status") != "ok":
             raise RuntimeError(f"could not read updates over MCP: {reply}")

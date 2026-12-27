@@ -333,6 +333,6 @@ def _default_runtime_client() -> Any:
         from mn_sdk import Client
     except ImportError as exc:
         raise RuntimeError(
-            "runtime discovery requires mirrorneuron-python-sdk or an injected runtime_client"
+            "runtime discovery requires mn-sdk or an injected runtime_client"
         ) from exc
     return Client()

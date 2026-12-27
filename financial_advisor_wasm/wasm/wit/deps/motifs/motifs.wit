@@ -1,0 +1,5 @@
+package mirror-neuron:motifs@1.0.0;
+
+interface artifact-bundle {
+    decide: func(request-json: string) -> result<string, string>;
+}

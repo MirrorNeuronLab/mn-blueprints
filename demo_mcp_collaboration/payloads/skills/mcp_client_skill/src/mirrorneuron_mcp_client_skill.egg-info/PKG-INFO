@@ -8,7 +8,7 @@ Requires-Python: >=3.12
 Description-Content-Type: text/markdown
 Requires-Dist: mcp<2,>=1.27
 Provides-Extra: runtime
-Requires-Dist: mirrorneuron-python-sdk>=1.3.47; extra == "runtime"
+Requires-Dist: mn-sdk>=0.1.5; extra == "runtime"
 
 # MCP Client Skill
 

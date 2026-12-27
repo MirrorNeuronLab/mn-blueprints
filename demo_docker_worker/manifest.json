@@ -3,6 +3,7 @@
   "id": "demo_docker_worker",
   "name": "Docker Worker",
   "tagline": "Verify a checksum in a supervised Docker container",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Compute and verify a checksum in a slim Python container.",
   "workflow": "workflow.json",

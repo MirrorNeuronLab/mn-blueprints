@@ -1,0 +1,10 @@
+package mirror-neuron:sdk@1.0.0;
+
+interface source-files {
+    capture-input: func(arguments-json: string) -> result<string, string>;
+}
+
+interface workflow-context {
+    index-document: func(arguments-json: string) -> result<string, string>;
+    query-knowledge: func(arguments-json: string) -> result<string, string>;
+}

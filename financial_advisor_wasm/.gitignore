@@ -1,0 +1,9 @@
+.DS_Store
+.pytest_cache/
+__pycache__/
+*.pyc
+runs/
+
+# Rust build output; the packaged component is in payloads/wasm
+/wasm/target/
+!/wasm/wit/deps/

@@ -1,0 +1,436 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/workflow.schema.json",
+  "workflow_id": "financial_advisor_wasm_v1",
+  "motifs": [
+    {
+      "uses": "mn-motifs.linear_four@1",
+      "sha256": "46b11e3e204446546edf5f953c9b8b51a6e462c9e0bd86b7346fad7e12e9c1b2",
+      "bindings": {
+        "prepare": {
+          "step": "prepare_financial_packet",
+          "agents": [
+            "financial_document_reader"
+          ]
+        },
+        "process": {
+          "step": "analyze_household_finances",
+          "agents": [
+            "cash_flow_llm_analyst"
+          ]
+        },
+        "assess": {
+          "step": "prepare_tax_review",
+          "agents": [
+            "tax_llm_reviewer"
+          ]
+        },
+        "publish": {
+          "step": "analyze_portfolio_risk",
+          "agents": [
+            "portfolio_llm_reviewer"
+          ]
+        }
+      }
+    },
+    {
+      "uses": "mn-motifs.linear_three@1",
+      "sha256": "7efea304e18fed8af2e6735f692b5e7d31dcf431d03542404d858fb0e6231d03",
+      "bindings": {
+        "prepare": {
+          "step": "collect_public_finance_guidance",
+          "agents": [
+            "public_finance_researcher"
+          ]
+        },
+        "process": {
+          "step": "reconcile_advisor_evidence",
+          "agents": [
+            "advisor_review_auditor"
+          ]
+        },
+        "publish": {
+          "step": "publish_financial_review_packet",
+          "agents": [
+            "financial_advice_reporter"
+          ]
+        }
+      }
+    }
+  ],
+  "execution": {
+    "strategy": "parallel"
+  },
+  "policy": {
+    "failure": {
+      "default": "fail_closed"
+    },
+    "human": {
+      "enabled": true,
+      "mode": "approval_required",
+      "default_action": "reject",
+      "allowed_decisions": [
+        "approve",
+        "revise",
+        "reject"
+      ],
+      "blocked_actions": [
+        "file_tax_return",
+        "submit_tax_form",
+        "treat_ocr_capture_as_filing_ready",
+        "make_trade",
+        "move_money",
+        "pay_bill",
+        "open_or_close_account",
+        "submit_financial_recommendation_as_final",
+        "share_regulated_financial_data",
+        "contact_financial_institution_without_review"
+      ],
+      "reason": "Human approval is required before filing, trading, moving money, bill payment, external sharing, or downstream financial decisions.",
+      "events": [
+        "human_notice",
+        "human_input_requested",
+        "human_input_received",
+        "human_input_timeout",
+        "human_decision_applied"
+      ],
+      "request_event": "human_input_requested",
+      "response_event": "human_input_received",
+      "timeout_event": "human_input_timeout",
+      "decision_event": "human_decision_applied",
+      "timeout_seconds": 3600
+    }
+  },
+  "state": {
+    "input_folder": {
+      "from": "$inputs.input_folder"
+    },
+    "output_folder": {
+      "from": "$inputs.output_folder"
+    },
+    "workflow": {},
+    "final_report": {}
+  },
+  "steps": [
+    {
+      "control": {
+        "timeout_seconds": 1800
+      },
+      "goal": "Inventory and extract household, tax, and portfolio documents with OCR provenance.",
+      "id": "prepare_financial_packet",
+      "kind": "source",
+      "label": "Prepare Financial Packet",
+      "needs": [],
+      "run": {
+        "with": {
+          "fields": {
+            "document_folder": {
+              "$ref": "run_input",
+              "path": [
+                "document_folder"
+              ]
+            },
+            "field_profile": {
+              "$ref": "run_input",
+              "path": [
+                "field_profile"
+              ]
+            },
+            "filing_status": {
+              "$ref": "run_input",
+              "path": [
+                "filing_status"
+              ]
+            },
+            "input_folder": {
+              "$ref": "run_input",
+              "path": [
+                "input_folder"
+              ]
+            },
+            "monitoring": {
+              "$ref": "run_input",
+              "path": [
+                "monitoring"
+              ]
+            },
+            "output_folder": {
+              "$ref": "run_input",
+              "path": [
+                "output_folder"
+              ]
+            },
+            "portfolio": {
+              "$ref": "run_input",
+              "path": [
+                "portfolio"
+              ]
+            },
+            "tax_year": {
+              "$ref": "run_input",
+              "path": [
+                "tax_year"
+              ]
+            },
+            "benchmark_portfolio": {
+              "$ref": "run_input",
+              "path": [
+                "benchmark_portfolio"
+              ]
+            },
+            "risk_policy": {
+              "$ref": "run_input",
+              "path": [
+                "risk_policy"
+              ]
+            },
+            "risk_policy_metadata": {
+              "$ref": "run_input",
+              "path": [
+                "risk_policy_metadata"
+              ]
+            },
+            "decision_constraints": {
+              "$ref": "run_input",
+              "path": [
+                "decision_constraints"
+              ]
+            },
+            "customer_profile": {
+              "$ref": "run_input",
+              "path": [
+                "customer_profile"
+              ]
+            },
+            "investment_profile": {
+              "$ref": "run_input",
+              "path": [
+                "investment_profile"
+              ]
+            },
+            "taxpayer_profile": {
+              "$ref": "run_input",
+              "path": [
+                "taxpayer_profile"
+              ]
+            },
+            "supervisor_instructions": {
+              "$ref": "run_input",
+              "path": [
+                "supervisor_instructions"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "control": {
+        "timeout_seconds": 1800
+      },
+      "goal": "Extract statement transactions, normalize recurring cash flow, and review liquidity and spending evidence.",
+      "id": "analyze_household_finances",
+      "kind": "stage",
+      "label": "Analyze Household Finances",
+      "run": {
+        "with": {
+          "fields": {
+            "previous": {
+              "$ref": "upstream",
+              "step_id": "prepare_financial_packet",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "control": {
+        "timeout_seconds": 2400
+      },
+      "goal": "Route tax documents, capture form fields, build reconciled workpapers, and identify filing-review gaps.",
+      "id": "prepare_tax_review",
+      "kind": "stage",
+      "label": "Prepare Tax Review",
+      "run": {
+        "with": {
+          "fields": {
+            "previous": {
+              "$ref": "upstream",
+              "step_id": "analyze_household_finances",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "control": {
+        "timeout_seconds": 1800
+      },
+      "goal": "Load holdings, attach timestamped market assumptions, compute deterministic risk metrics, and review policy breaches.",
+      "id": "analyze_portfolio_risk",
+      "kind": "stage",
+      "label": "Analyze Portfolio Risk",
+      "run": {
+        "with": {
+          "fields": {
+            "previous": {
+              "$ref": "upstream",
+              "step_id": "prepare_tax_review",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "control": {
+        "timeout_seconds": 1200
+      },
+      "goal": "Collect privacy-safe official guidance relevant to identified household, tax, and investor-education questions.",
+      "id": "collect_public_finance_guidance",
+      "kind": "stage",
+      "label": "Collect Public Finance Guidance",
+      "needs": [
+        "analyze_portfolio_risk"
+      ],
+      "run": {
+        "with": {
+          "fields": {
+            "previous": {
+              "$ref": "upstream",
+              "step_id": "analyze_portfolio_risk",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "control": {
+        "timeout_seconds": 1800
+      },
+      "goal": "Join household, tax, portfolio, and public-guidance findings; audit contradictions and calculation boundaries.",
+      "id": "reconcile_advisor_evidence",
+      "kind": "stage",
+      "label": "Reconcile Advisor Evidence",
+      "run": {
+        "with": {
+          "fields": {
+            "previous": {
+              "$ref": "upstream",
+              "step_id": "collect_public_finance_guidance",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "control": {
+        "timeout_seconds": 1200
+      },
+      "goal": "Write a prioritized customer review queue with evidence status, dates, owners, and blocked actions.",
+      "id": "publish_financial_review_packet",
+      "kind": "sink",
+      "label": "Publish Financial Review Packet",
+      "run": {
+        "with": {
+          "fields": {
+            "previous": {
+              "$ref": "upstream",
+              "step_id": "reconcile_advisor_evidence",
+              "path": [
+                "result"
+              ]
+            }
+          },
+          "outputs": {
+            "result": {
+              "$ref": "flow_output",
+              "path": [
+                "result"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "defaults": {
+    "step": {
+      "control": {
+        "failure_policy": "fail_workflow",
+        "required": true,
+        "retry": {
+          "backoff_multiplier": 2,
+          "backoff_seconds": 1,
+          "jitter": 0,
+          "max_attempts": 2
+        },
+        "uncertainty": {
+          "min_confidence": 0,
+          "on_low_confidence": "continue_with_warning"
+        }
+      }
+    }
+  }
+}

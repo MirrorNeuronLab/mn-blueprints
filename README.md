@@ -57,7 +57,18 @@ Clone the catalog with its pinned packages:
 git clone --recurse-submodules https://github.com/MirrorNeuronLab/mn-blueprints.git
 ```
 
-After pulling an existing checkout, initialize or update the recorded commits:
+To update an existing `development` checkout and all its submodules:
+
+```bash
+./scripts/git-pull-all.sh
+```
+
+The script pulls the catalog first, then each submodule's latest `development`,
+and clones any submodule that is missing. It only fast-forwards. A repository
+with diverged commits, conflicting local changes or another branch is left as
+it is and listed at the end.
+
+To load the exact commits recorded by the catalog instead, run:
 
 ```bash
 git submodule update --init --recursive
@@ -135,11 +146,28 @@ External dependencies remain declared; offline vendoring is optional.
 
 ## Dependency ranges
 
-MirrorNeuron Python dependencies in `dependencies.json`, execution configuration,
-and worker requirements use `>=1.3.47`. Bundled demo distributions are versioned
+Python blueprints declare the SDK once in `packages`, as `mn-sdk>=0.1.5` with the
+extras their workers use. The earlier `mirrorneuron-python-sdk`, `mn-python-sdk-*`
+and `mn-blueprint-blocks` names are retired. Other MirrorNeuron Python dependencies
+use at least `>=1.3.47`. Bundled demo distributions are versioned
 `1.3.47` and their declarations use the same minimum. Third-party libraries retain
 their own version families (for example `numpy>=2.3.5,<3.0`). Package identity
 versions and container image digests remain concrete artifact identities.
+
+## Rust workers and shared skills
+
+`financial_advisor_wasm`, `research_assistant` and `ros_amr_controller` run Rust components from
+`payloads/wasm/` and use shared skills and motifs through WIT. Their source is in `wasm/`, and
+`dependencies.json` pins each skill, motif and SDK package by SHA-256. After a source change,
+rebuild the component and its pins:
+
+```bash
+python3 scripts/rebuild_blueprint_wit.py research_assistant \
+  --sdk ../mirror-neuron-set/mn-sdk --skills ../mirror-neuron-set/mn-skills \
+  --target-dir /tmp/blueprint-wasm --write
+```
+
+`financial_advisor_wasm` is the Rust version of `financial_advisor`. It is not in `index.json`.
 
 ## Runtime activity
 

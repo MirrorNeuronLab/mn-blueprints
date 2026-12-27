@@ -3,6 +3,7 @@
   "id": "demo_stream_backpressure",
   "name": "Stream Backpressure",
   "tagline": "Process bursts with a bounded queue",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Process a finite burst through a bounded queue and report pressure handling.",
   "workflow": "workflow.json",

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/dependencies.schema.json",
+  "skills": [
+    {
+      "type": "wit",
+      "source": "skill",
+      "name": "docs_to_markdown_skill",
+      "version": "1.0.0",
+      "sha256": "0589ebba23ed49e0544eb72ba9b9b85d691ec4154d7bbe9b05429cd46deb6a72"
+    },
+    {
+      "type": "wit",
+      "source": "skill",
+      "name": "grounded_output_skill",
+      "version": "1.0.0",
+      "sha256": "6ca07afa116112a4083c1ee7cd59cc29a60f6e021b87cc514bca3d07e8e2ef1f"
+    }
+  ],
+  "agents": [],
+  "packages": [
+    {
+      "type": "wit",
+      "source": "payload",
+      "name": "mn_sdk_source_files",
+      "version": "1.0.0",
+      "path": "wasm/packages/source-files.wasm",
+      "sha256": "60cf0ac4009f51f074127da37b07878b59db038f397b8cad836ae0fde0707498"
+    },
+    {
+      "type": "wit",
+      "source": "payload",
+      "name": "mn_sdk_workflow_context",
+      "version": "1.0.0",
+      "path": "wasm/packages/workflow-context.wasm",
+      "sha256": "4c4870e07dda95419994a2ac5311a4f68d0932758e781aa627da78650629f7a0"
+    }
+  ],
+  "motifs": [
+    {
+      "uses": "mn-motifs.artifact_bundle@1",
+      "sha256": "6239bc8aae67e7b1c045b230f789332366afe841104d90a0bcbed4b70b40aacd"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+package mirror-neuron:skills@1.0.0;
+
+interface docs-to-markdown {
+    /// Convert a host-admitted document to complete Markdown.
+    convert: func(arguments-json: string) -> result<string, string>;
+}
+
+/// Parameters ending in -json use UTF-8 JSON.
+interface grounded-output {
+    bounded-json: func(payload-json: string, max-chars: s64) -> result<string, string>;
+    is-exact-quote: func(quote: string, source: string, min-chars: option<s64>, max-chars: option<s64>) -> result<bool, string>;
+    unknown-references: func(references: list<string>, allowed: list<string>) -> result<list<string>, string>;
+    unsupported-numbers: func(text: string, evidence-json: string) -> result<list<string>, string>;
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/extensions/agentic.schema.json",
+  "agent_ids": [
+    "financial_document_reader",
+    "cash_flow_llm_analyst",
+    "tax_llm_reviewer",
+    "portfolio_llm_reviewer",
+    "public_finance_researcher",
+    "advisor_review_auditor",
+    "financial_advice_reporter"
+  ],
+  "allowed_tools": [
+    "risk_metric_compute",
+    "llm_ocr_extract",
+    "form_classify",
+    "field_locate",
+    "schema_validate",
+    "finish"
+  ],
+  "default_mode": "bounded_llm_guided_financial_advisor_review",
+  "enabled": true,
+  "max_iterations_per_agent": 1,
+  "max_tool_calls_per_agent": 2,
+  "note": "The public guidance step lists official pages by generic topic. It sends nothing outside the run.",
+  "quick_test_behavior": "tools_may_be_stubbed_or_skipped_for_default_smoke_run"
+}

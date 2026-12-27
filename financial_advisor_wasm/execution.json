@@ -1,0 +1,216 @@
+{
+  "$schema": "https://mirrorneuron.io/schemas/blueprint/v1/execution.schema.json",
+  "agents": {
+    "registry": {
+      "financial_document_reader": {
+        "role": "Financial Document Reader",
+        "wit": "prepare-packet"
+      },
+      "cash_flow_llm_analyst": {
+        "role": "Cash Flow LLM Analyst",
+        "wit": "review-household"
+      },
+      "tax_llm_reviewer": {
+        "role": "Tax LLM Reviewer",
+        "wit": "review-tax"
+      },
+      "portfolio_llm_reviewer": {
+        "role": "Portfolio LLM Reviewer",
+        "wit": "review-portfolio"
+      },
+      "public_finance_researcher": {
+        "role": "Public Finance Researcher",
+        "wit": "collect-guidance"
+      },
+      "advisor_review_auditor": {
+        "role": "Advisor Review Auditor",
+        "wit": "reconcile-evidence"
+      },
+      "financial_advice_reporter": {
+        "role": "Financial Advice Reporter",
+        "wit": "publish-packet"
+      }
+    }
+  },
+  "defaults": {
+    "worker": {
+      "uses": "mn-motifs.worker_wasmtime@1",
+      "with": {
+        "stereotype": [
+          "component_worker"
+        ],
+        "wasm_component": "wasm/financial-worker.wasm",
+        "wit_skills": [
+          "docs_to_markdown_skill",
+          "grounded_output_skill",
+          "mn_sdk_source_files",
+          "mn_sdk_workflow_context"
+        ],
+        "motifs": [
+          "mn-motifs.artifact_bundle@1"
+        ],
+        "timeout_seconds": 900,
+        "environment": {
+          "MN_JOB_DATA_ACCESS": "read_write"
+        },
+        "wasm_config_fields": {
+          "llm": [
+            "llm"
+          ],
+          "execution": [
+            "execution"
+          ],
+          "budgets": [
+            "budgets"
+          ],
+          "review_grounding": [
+            "review_grounding"
+          ],
+          "risk_engine": [
+            "risk_engine"
+          ],
+          "ocr": [
+            "input_skills",
+            "llm_ocr"
+          ]
+        }
+      }
+    }
+  },
+  "requirements": {
+    "cpu": {
+      "min_cores": 1
+    },
+    "disk": {
+      "min_gb": 1
+    },
+    "gpu": {
+      "min_count": 0
+    },
+    "memory": {
+      "min_gb": 2
+    }
+  },
+  "workers": {
+    "by_step": {
+      "prepare_financial_packet": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_capabilities": [
+            "artifacts.read",
+            "artifacts.commit-json",
+            "skill.source-files.capture-input",
+            "skill.docs-to-markdown.convert"
+          ],
+          "timeout_seconds": 1800,
+          "wasm_config_fields": {
+            "llm": [
+              "llm"
+            ],
+            "execution": [
+              "execution"
+            ],
+            "budgets": [
+              "budgets"
+            ],
+            "review_grounding": [
+              "review_grounding"
+            ],
+            "risk_engine": [
+              "risk_engine"
+            ],
+            "ocr": [
+              "input_skills",
+              "llm_ocr"
+            ],
+            "inputs_payload": [
+              "inputs",
+              "payload"
+            ]
+          },
+          "wasm_inputs": "runtime/mn_local_inputs/financial_documents",
+          "wasm_optional_inputs": true,
+          "wasm_config": {
+            "payload_path": "runtime/mn_local_inputs/financial_documents"
+          }
+        }
+      },
+      "analyze_household_finances": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_capabilities": [
+            "artifacts.import-block",
+            "artifacts.read",
+            "artifacts.commit-json",
+            "model.generate-json"
+          ],
+          "timeout_seconds": 1800
+        }
+      },
+      "prepare_tax_review": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_capabilities": [
+            "artifacts.import-block",
+            "artifacts.read",
+            "artifacts.commit-json",
+            "model.generate-json"
+          ],
+          "timeout_seconds": 2400
+        }
+      },
+      "analyze_portfolio_risk": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_capabilities": [
+            "artifacts.import-block",
+            "artifacts.read",
+            "artifacts.commit-json",
+            "model.generate-json"
+          ],
+          "timeout_seconds": 1800
+        }
+      },
+      "collect_public_finance_guidance": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_capabilities": [
+            "artifacts.import-block",
+            "artifacts.read",
+            "artifacts.commit-json"
+          ],
+          "timeout_seconds": 1200
+        }
+      },
+      "reconcile_advisor_evidence": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_capabilities": [
+            "artifacts.import-block",
+            "artifacts.read",
+            "artifacts.commit-json",
+            "model.generate-json"
+          ],
+          "timeout_seconds": 1800
+        }
+      },
+      "publish_financial_review_packet": {
+        "uses": "mn-motifs.worker_wasmtime@1",
+        "with": {
+          "wasm_capabilities": [
+            "artifacts.import-block",
+            "artifacts.read",
+            "artifacts.commit-json",
+            "model.generate-json",
+            "artifacts.commit",
+            "artifacts.publish",
+            "skill.workflow-context.index-document"
+          ],
+          "timeout_seconds": 1200
+        }
+      }
+    }
+  },
+  "mode": "compiled",
+  "job_name": "financial-advisor-wasm"
+}

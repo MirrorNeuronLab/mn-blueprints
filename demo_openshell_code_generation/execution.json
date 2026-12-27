@@ -15,7 +15,7 @@
         "role": "worker",
         "type": "generic",
         "config": {
-          "runner_module": "MirrorNeuron.Runner.DockerWorker",
+          "runner": "docker_worker",
           "command": [
             "python3",
             "worker.py"
@@ -81,7 +81,7 @@
         "role": "worker",
         "type": "generic",
         "config": {
-          "runner_module": "MirrorNeuron.Runner.DockerWorker",
+          "runner": "docker_worker",
           "command": [
             "python3",
             "worker.py",

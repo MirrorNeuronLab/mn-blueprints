@@ -75,8 +75,7 @@ class DemoTests(unittest.TestCase):
     def test_docker_runner_and_default_model(self):
         execution = json.loads((ROOT/"execution.json").read_text())
         config = json.loads((ROOT/"config/default.json").read_text())
-        self.assertEqual(execution["agents"]["nodes"][0]["config"]["runner_module"],
-                         "MirrorNeuron.Runner.DockerWorker")
+        self.assertEqual(execution["agents"]["nodes"][0]["config"]["runner"], "docker_worker")
         hosts = {node["node_id"]: node["config"]["policy"]["network"]["hosts"]
                  for node in execution["agents"]["nodes"] if "policy" in node.get("config", {})}
         self.assertEqual(hosts, {"generate": [{"host": "opencode.ai", "port": 443}], "verify": []})

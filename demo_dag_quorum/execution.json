@@ -186,7 +186,7 @@
           "pool": "default",
           "pool_slots": 1,
           "retry_backoff_ms": 100,
-          "runner_module": "MirrorNeuron.Runner.Native",
+          "runner": "native",
           "safe_to_retry": true,
           "timeout_seconds": 10,
           "upload_as": "worker",

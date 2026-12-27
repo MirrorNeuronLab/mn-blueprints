@@ -1,0 +1,13 @@
+package otterdesk:finance@1.0.0;
+
+/// Every step of the Financial Advisor. Core links all imports and enforces
+/// each step's capability grants at call time.
+world financial-worker {
+    import mirror-neuron:run/artifacts@1.0.0;
+    import mirror-neuron:run/model@1.0.0;
+    import mirror-neuron:sdk/source-files@1.0.0;
+    import mirror-neuron:sdk/workflow-context@1.0.0;
+    import mirror-neuron:skills/docs-to-markdown@1.0.0;
+    import mirror-neuron:skills/grounded-output@1.0.0;
+    import mirror-neuron:motifs/artifact-bundle@1.0.0;
+}

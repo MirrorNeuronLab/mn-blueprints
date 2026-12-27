@@ -3,6 +3,7 @@
   "id": "demo_dag_scatter_gather",
   "name": "DAG Scatter Gather",
   "tagline": "Fan out records and gather their scores",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Dynamically map five records and collect their scores.",
   "workflow": "workflow.json",

@@ -3,6 +3,7 @@
   "id": "demo_dag_failure_fallback",
   "name": "DAG Failure Fallback",
   "tagline": "Recover a failed lookup with a fallback",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Fail a primary lookup and recover through a fallback step.",
   "workflow": "workflow.json",

@@ -3,6 +3,7 @@
   "id": "demo_canary_deployment",
   "name": "Canary Deployment",
   "tagline": "Promote a healthy service revision",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Promote a healthy candidate revision of a tiny service.",
   "workflow": "workflow.json",

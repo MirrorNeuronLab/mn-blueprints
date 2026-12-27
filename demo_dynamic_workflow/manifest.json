@@ -3,6 +3,7 @@
   "id": "demo_dynamic_workflow",
   "name": "Dynamic Workflow",
   "tagline": "Add follow-up steps from runtime evidence",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Safely insert admitted follow-up work when runtime evidence is incomplete.",
   "workflow": "workflow.json",

@@ -3,6 +3,7 @@
   "id": "demo_openshell_worker",
   "name": "Openshell Worker",
   "tagline": "Validate config in an isolated OpenShell sandbox",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Validate a small configuration in a deny-network OpenShell sandbox.",
   "workflow": "workflow.json",

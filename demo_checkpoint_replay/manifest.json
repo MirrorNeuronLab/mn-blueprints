@@ -3,6 +3,7 @@
   "id": "demo_checkpoint_replay",
   "name": "Checkpoint Replay",
   "tagline": "Checkpoint events and skip duplicates",
+  "payload_api": "mn.blueprint.v1",
   "version": "1.0.0",
   "description": "Checkpoint processed event IDs and ignore replayed duplicates.",
   "workflow": "workflow.json",

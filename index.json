@@ -25,6 +25,5 @@
   "demo_resource_allocation",
   "demo_retry_recovery",
   "demo_service_health",
-  "demo_stream_backpressure",
-  "vc_assistant"
+  "demo_stream_backpressure"
 ]
